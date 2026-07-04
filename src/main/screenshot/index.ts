@@ -128,12 +128,7 @@ export function createScreenshotManager(
       // 截屏
       const sources = await desktopCapturer.getSources({
         types: ['screen'],
-        thumbnailSize: {
-          width: Math.floor(width * scaleFactor),
-          height: Math.floor(height * scaleFactor),
-        },
-        // 只捕获当前显示器
-        fetchWindowIcons: false,
+        thumbnailSize: { width: 0, height: 0 },
       });
 
       // 找到对应显示器的截图
