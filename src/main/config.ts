@@ -25,7 +25,7 @@ function isValidConfig(obj: unknown): obj is Partial<AppConfig> {
 function mergeWithDefaults(parsed: unknown): AppConfig {
   if (!isValidConfig(parsed)) return { ...DEFAULT_CONFIG };
 
-  const out: AppConfig = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+  const out: AppConfig = structuredClone(DEFAULT_CONFIG);
 
   if (typeof parsed.hotkey === 'string') out.hotkey = parsed.hotkey;
 

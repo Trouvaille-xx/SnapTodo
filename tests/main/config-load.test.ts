@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { mkdtempSync, rmSync, writeFileSync } from 'fs';
@@ -25,6 +25,13 @@ describe('loadConfig', () => {
   beforeEach(() => {
     refs.dir = null;
     vi.resetModules();
+  });
+
+  afterEach(() => {
+    if (refs.dir) {
+      rmSync(refs.dir, { recursive: true, force: true });
+      refs.dir = null;
+    }
   });
 
   it('文件不存在时返回 DEFAULT_CONFIG', async () => {
