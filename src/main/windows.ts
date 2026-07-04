@@ -95,7 +95,6 @@ export function createPetWindow(size: { width: number; height: number }, positio
   });
 
   // 不设 alwaysOnTop → 普通窗口，自然在其它应用窗口之下
-  win.show();
 
   // 加载 pet 页面
   if (process.env.ELECTRON_RENDERER_URL) {
@@ -103,6 +102,20 @@ export function createPetWindow(size: { width: number; height: number }, positio
   } else {
     win.loadFile(join(__dirname, '../renderer/pet/pet.html'));
   }
+
+  // 等页面加载完毕再显示，避免出现空白透明窗体
+  win.once('ready-to-show', () => {
+    console.log('[pet] ready to show');
+    win.show();
+  });
+
+  // 兜底：5 秒后强制显示（避免 ready-to-show 异常时看不到）
+  setTimeout(() => {
+    if (!win.isDestroyed() && !win.isVisible()) {
+      console.warn('[pet] force show after 5s timeout');
+      win.show();
+    }
+  }, 5000);
 
   return win;
 }
