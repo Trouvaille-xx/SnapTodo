@@ -82,8 +82,7 @@ export function createPetWindow(size: { width: number; height: number }, positio
     height: size.height,
     x: position.x,
     y: position.y,
-    // 不使用 transparent 模式，避免 GPU 合成兼容问题导致内部不显示
-    transparent: false,
+    transparent: true,
     frame: false,
     resizable: false,
     movable: false,
@@ -92,8 +91,6 @@ export function createPetWindow(size: { width: number; height: number }, positio
     skipTaskbar: true,
     focusable: false,
     hasShadow: false,
-    // 给窗口一个非透明背景色，作为 HTML 不渲染时的兜底
-    backgroundColor: '#1a1a24',
     show: false,
     webPreferences: {
       contextIsolation: true,

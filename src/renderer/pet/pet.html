@@ -2,17 +2,105 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Floating Pet</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      background: transparent;
+      -webkit-app-region: no-drag;
+      user-select: none;
+    }
+    .pet {
+      width: 64px; height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .pet-stage {
+      width: 48px; height: 48px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #6ab7ff, #4A90E2);
+      pointer-events: auto;
+      cursor: grab;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .pet-stage:active {
+      cursor: grabbing;
+      transform: scale(0.95);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+    }
+    .pet-stage.pressed {
+      transform: scale(0.95);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+    }
+  </style>
 </head>
-<body style="margin:0;padding:0;width:64px;height:64px;background:#ff0000;display:flex;align-items:center;justify-content:center;overflow:hidden;">
-  <div id="petStage" style="width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 30% 30%, #8ec5ff 0%, #4A90E2 60%, #2A6FC0 100%);border:2px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,0.4);cursor:grab;"></div>
+<body>
+  <div class="pet" id="pet">
+    <div class="pet-stage" id="petStage"></div>
+  </div>
   <script>
-    // 内联脚本（无 type=module），不依赖外部模块
-    console.log('[pet.html-inline] script running');
-    var stage = document.getElementById('petStage');
-    if (!stage) { console.error('[pet.html-inline] petStage NOT found'); }
-    else { console.log('[pet.html-inline] petStage found'); }
+    // 拖拽逻辑（直接从 pet.ts 改写为内联脚本，避免对外部 .ts module 的依赖）
+    (function() {
+      var isDragging = false;
+      var dragStart = { winX: 0, winY: 0, mouseX: 0, mouseY: 0 };
+      var lastScreenPos = { x: 0, y: 0 };
+      var rafId = null;
+      var stage = document.getElementById('petStage');
+
+      if (!stage) {
+        if (window.petApi) window.petApi.logError('petStage not found');
+        return;
+      }
+
+      stage.addEventListener('mousedown', function(e) {
+        isDragging = true;
+        dragStart = {
+          winX: lastScreenPos.x,
+          winY: lastScreenPos.y,
+          mouseX: e.screenX,
+          mouseY: e.screenY,
+        };
+        stage.classList.add('pressed');
+        e.preventDefault();
+      });
+
+      document.addEventListener('mousemove', function(e) {
+        if (!isDragging) return;
+        var dx = e.screenX - dragStart.mouseX;
+        var dy = e.screenY - dragStart.mouseY;
+        lastScreenPos = { x: dragStart.winX + dx, y: dragStart.winY + dy };
+        if (!rafId) {
+          rafId = requestAnimationFrame(function() {
+            rafId = null;
+            if (window.petApi) window.petApi.moveWindow(lastScreenPos.x, lastScreenPos.y);
+          });
+        }
+      });
+
+      document.addEventListener('mouseup', function() {
+        if (stage) stage.classList.remove('pressed');
+        if (!isDragging) return;
+        isDragging = false;
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        if (window.petApi) window.petApi.savePosition(lastScreenPos.x, lastScreenPos.y);
+      });
+
+      try {
+        if (window.petApi) {
+          window.petApi.onInit(function(init) {
+            lastScreenPos = { x: init.x, y: init.y };
+          });
+        }
+      } catch (err) {
+        if (window.petApi) window.petApi.logError('onInit error: ' + String(err));
+      }
+    })();
   </script>
 </body>
 </html>
