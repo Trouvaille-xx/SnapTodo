@@ -9,7 +9,9 @@
     html, body {
       width: 100%; height: 100%;
       overflow: hidden;
-      background: transparent;
+      /* rgba(0,0,0,0.01) 替代 transparent：避免 Chromium 在 alpha=0
+         时不合成 CSS 渐变（已知 Electron 透明窗口 bug） */
+      background: rgba(0,0,0,0.01);
       -webkit-app-region: no-drag;
       user-select: none;
     }
