@@ -30,7 +30,8 @@
 
       if (!pet) return;
 
-      pet.addEventListener('mousedown', function(e) {
+      // 用 pointer 事件代替 mouse 事件，对透明窗口更稳定
+      pet.addEventListener('pointerdown', function(e) {
         isDragging = true;
         dragStart = {
           winX: lastScreenPos.x,
@@ -38,13 +39,16 @@
           mouseX: e.screenX,
           mouseY: e.screenY,
         };
+        pet.setPointerCapture(e.pointerId);
         e.preventDefault();
       });
 
-      document.addEventListener('mousemove', function(e) {
+      document.addEventListener('pointermove', function(e) {
         if (!isDragging) return;
         var dx = e.screenX - dragStart.mouseX;
         var dy = e.screenY - dragStart.mouseY;
+        // 死区 3px：鼠标微抖动不触发移动
+        if (Math.abs(dx) < 3 && Math.abs(dy) < 3) return;
         lastScreenPos = { x: dragStart.winX + dx, y: dragStart.winY + dy };
         if (!rafId) {
           rafId = requestAnimationFrame(function() {
@@ -54,7 +58,7 @@
         }
       });
 
-      document.addEventListener('mouseup', function() {
+      document.addEventListener('pointerup', function() {
         if (!isDragging) return;
         isDragging = false;
         if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
