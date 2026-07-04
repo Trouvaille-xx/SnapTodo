@@ -100,16 +100,12 @@ export function createPetWindow(size: { width: number; height: number }, positio
   // 不设 alwaysOnTop → 普通窗口，自然在其它应用窗口之下
 
   // 加载 pet 页面
-  const petUrl = process.env.ELECTRON_RENDERER_URL
-    ? `${process.env.ELECTRON_RENDERER_URL}/src/renderer/pet/pet.html`
-    : '';
-  console.log('[pet] URL:', petUrl || 'file://');
-
-  if (process.env.ELECTRON_RENDERER_URL) {
-    win.loadURL(petUrl);
-  } else {
-    win.loadFile(join(__dirname, '../renderer/pet/pet.html'));
-  }
+  // NOTE: 始终使用 loadFile 加载，跳过 Vite dev server。
+  // 之前用 loadURL 从 localhost:5180 加载但页面始终空白，
+  // 怀疑是 Vite 的 dev server 对 HTML 文件的 serving 在某些环境有兼容问题。
+  const petHtmlPath = join(__dirname, '../renderer/pet/pet.html');
+  console.log('[pet] loadFile:', petHtmlPath);
+  win.loadFile(petHtmlPath);
 
   // 等页面加载完毕再显示，避免出现空白透明窗体
   win.once('ready-to-show', () => {

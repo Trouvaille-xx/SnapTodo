@@ -2,49 +2,17 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline'" />
   <title>Floating Pet</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    html, body {
-      width: 100%; height: 100%;
-      overflow: hidden;
-      background: #1a1a24;
-      -webkit-app-region: no-drag;
-      user-select: none;
-    }
-    .pet {
-      width: 64px; height: 64px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      pointer-events: none;
-    }
-    .pet-stage {
-      width: 56px; height: 56px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #8ec5ff 0%, #4A90E2 60%, #2A6FC0 100%);
-      border: 2px solid #fff;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.4), inset 0 -2px 4px rgba(0,0,0,0.2);
-      pointer-events: auto;
-      cursor: grab;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-    .pet-stage:active {
-      cursor: grabbing;
-      transform: scale(0.95);
-      box-shadow: 0 2px 6px rgba(0,0,0,0.5), inset 0 -2px 4px rgba(0,0,0,0.2);
-    }
-    .pet-stage.pressed {
-      transform: scale(0.95);
-      box-shadow: 0 2px 6px rgba(0,0,0,0.5), inset 0 -2px 4px rgba(0,0,0,0.2);
-    }
-  </style>
 </head>
-<body>
-  <div class="pet" id="pet">
-    <div class="pet-stage" id="petStage"></div>
-  </div>
-  <script type="module" src="./pet.ts"></script>
+<body style="margin:0;padding:0;width:64px;height:64px;background:#ff0000;display:flex;align-items:center;justify-content:center;overflow:hidden;">
+  <div id="petStage" style="width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 30% 30%, #8ec5ff 0%, #4A90E2 60%, #2A6FC0 100%);border:2px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,0.4);cursor:grab;"></div>
+  <script>
+    // 内联脚本（无 type=module），不依赖外部模块
+    console.log('[pet.html-inline] script running');
+    var stage = document.getElementById('petStage');
+    if (!stage) { console.error('[pet.html-inline] petStage NOT found'); }
+    else { console.log('[pet.html-inline] petStage found'); }
+  </script>
 </body>
 </html>
