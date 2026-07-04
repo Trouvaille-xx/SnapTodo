@@ -1,9 +1,16 @@
-import { ipcMain } from 'electron';
+import { ipcMain, BrowserWindow, WebContents } from 'electron';
 import { loadConfig, writeConfig } from './config';
 
 export function registerIpc(): void {
   let pendingPosition: { x: number; y: number } | null = null;
   let saveTimer: ReturnType<typeof setTimeout> | null = null;
+
+  ipcMain.on('pet:move', (event, pos: { x: number; y: number }) => {
+    const win = BrowserWindow.fromWebContents(event.sender as WebContents);
+    if (win) {
+      win.setPosition(pos.x, pos.y);
+    }
+  });
 
   ipcMain.on('pet:position-changed', async (_event, pos: { x: number; y: number }) => {
     pendingPosition = pos;

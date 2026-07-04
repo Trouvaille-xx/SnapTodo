@@ -19,6 +19,9 @@ contextBridge.exposeInMainWorld('petApi', {
   savePosition: (x: number, y: number) => {
     ipcRenderer.send('pet:position-changed', { x, y });
   },
+  moveWindow: (x: number, y: number) => {
+    ipcRenderer.send('pet:move', { x, y });
+  },
 });
 
 contextBridge.exposeInMainWorld('toastApi', {

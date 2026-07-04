@@ -1,2 +1,45 @@
 <!doctype html>
-<html><body><div>pet placeholder</div></body></html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Floating Pet</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      background: transparent;
+      -webkit-app-region: no-drag;
+      user-select: none;
+    }
+    .pet {
+      width: 64px; height: 64px;
+      pointer-events: none;         /* 父容器透传点击 */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pet-stage {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #6ab7ff, #4A90E2);
+      pointer-events: auto;         /* 仅圆形区域响应 */
+      cursor: grab;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .pet-stage:active {
+      cursor: grabbing;
+      transform: scale(0.95);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+    }
+  </style>
+</head>
+<body>
+  <div class="pet" id="pet">
+    <div class="pet-stage" id="petStage"></div>
+  </div>
+  <script src="./pet.ts"></script>
+</body>
+</html>
