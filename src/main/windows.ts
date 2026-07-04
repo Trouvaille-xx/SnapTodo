@@ -1,6 +1,6 @@
 import { screen, BrowserWindow } from 'electron';
 import { join } from 'path';
-import { setLayerDesktopPet } from './layer';
+import { setLayerDesktopPet, setLayerFloating } from './layer';
 import type { AppConfig } from './config';
 
 export function clamp(value: number, min: number, max: number): number {
@@ -102,6 +102,55 @@ export function createPetWindow(size: { width: number; height: number }, positio
   } else {
     win.loadFile(join(__dirname, '../renderer/pet/pet.html'));
   }
+
+  return win;
+}
+
+export function createToastWindow(
+  anchorBounds: { x: number; y: number; width: number; height: number },
+  message: string,
+  durationMs: number,
+): BrowserWindow {
+  const toastWidth = Math.min(Math.max(message.length * 14 + 32, 80), 400);
+  const toastSize = { width: toastWidth, height: 48 };
+
+  const primaryDisplay = screen.getPrimaryDisplay();
+  const workArea = primaryDisplay.workArea;
+  const pos = calculateToastPosition(anchorBounds, toastSize, workArea);
+
+  const win = new BrowserWindow({
+    width: toastSize.width,
+    height: toastSize.height,
+    x: pos.x,
+    y: pos.y,
+    transparent: true,
+    frame: false,
+    resizable: false,
+    skipTaskbar: true,
+    focusable: false,
+    hasShadow: false,
+    show: false,
+    webPreferences: {
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      preload: join(__dirname, '../preload/preload.js'),
+    },
+  });
+
+  setLayerFloating(win);
+
+  // 加载 toast 页面
+  if (process.env.NODE_ENV === 'development' || process.env.ELECTRON_RENDERER_URL) {
+    win.loadURL(`http://localhost:5173/src/renderer/toast/toast.html`);
+  } else {
+    win.loadFile(join(__dirname, '../renderer/toast/toast.html'));
+  }
+
+  win.once('ready-to-show', () => {
+    win.show();
+    win.webContents.send('toast:init', { message, dismissMs: durationMs, anchor: anchorBounds });
+  });
 
   return win;
 }
