@@ -1,12 +1,12 @@
-import { screen, BrowserWindow } from 'electron';
+import { screen, BrowserWindow, app } from 'electron';
 import { join } from 'path';
 import { setLayerFloating } from './layer';
 import type { AppConfig } from './config';
 
-/** 获取渲染页面的 HTML 文件路径（适用于 dev 和 prod） */
+/** 获取渲染页面的 HTML 文件路径 */
 function pageHtml(page: string): string {
-  // __dirname = out/main/  →  out/renderer/{page}/{page}.html
-  return join(__dirname, '../renderer', page, `${page}.html`);
+  // app.getAppPath() = 项目根目录（dev 下）或 asar 根（prod 下）
+  return join(app.getAppPath(), 'out/renderer', page, `${page}.html`);
 }
 
 export function clamp(value: number, min: number, max: number): number {
