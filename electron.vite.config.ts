@@ -19,6 +19,14 @@ export default defineConfig({
     },
   },
   renderer: {
+    build: {
+      rollupOptions: {
+        input: {
+          pet: resolve(__dirname, 'src/renderer/pet/pet.html'),
+          toast: resolve(__dirname, 'src/renderer/toast/toast.html'),
+        },
+      },
+    },
     resolve: {
       alias: {
         '@shared': resolve(__dirname, 'src/shared'),
