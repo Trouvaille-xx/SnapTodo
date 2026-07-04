@@ -3,6 +3,12 @@ import { join } from 'path';
 import { setLayerFloating } from './layer';
 import type { AppConfig } from './config';
 
+/** 获取渲染页面的 HTML 文件路径（适用于 dev 和 prod） */
+function pageHtml(page: string): string {
+  // __dirname = out/main/  →  out/renderer/{page}/{page}.html
+  return join(__dirname, '../renderer', page, `${page}.html`);
+}
+
 export function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
 }
@@ -100,12 +106,8 @@ export function createPetWindow(size: { width: number; height: number }, positio
   // 不设 alwaysOnTop → 普通窗口，自然在其它应用窗口之下
 
   // 加载 pet 页面
-  // NOTE: 始终使用 loadFile 加载，跳过 Vite dev server。
-  // 之前用 loadURL 从 localhost:5180 加载但页面始终空白，
-  // 怀疑是 Vite 的 dev server 对 HTML 文件的 serving 在某些环境有兼容问题。
-  const petHtmlPath = join(__dirname, '../renderer/pet/pet.html');
-  console.log('[pet] loadFile:', petHtmlPath);
-  win.loadFile(petHtmlPath);
+  console.log('[pet] loadFile:', pageHtml('pet'));
+  win.loadFile(pageHtml('pet'));
 
   // 等页面加载完毕再显示，避免出现空白透明窗体
   win.once('ready-to-show', () => {
@@ -167,11 +169,11 @@ export function createToastWindow(
 
   setLayerFloating(win);
 
-  // 加载 toast 页面
+  // 加载 toast 页面（需要 Vite dev server 处理 .ts module）
   if (process.env.ELECTRON_RENDERER_URL) {
     win.loadURL(`${process.env.ELECTRON_RENDERER_URL}/src/renderer/toast/toast.html`);
   } else {
-    win.loadFile(join(__dirname, '../renderer/toast/toast.html'));
+    win.loadFile(pageHtml('toast'));
   }
 
   win.once('ready-to-show', () => {
@@ -216,7 +218,7 @@ export function createOverlayWindow(
   if (process.env.ELECTRON_RENDERER_URL) {
     win.loadURL(`${process.env.ELECTRON_RENDERER_URL}/src/renderer/overlay/overlay.html`);
   } else {
-    win.loadFile(join(__dirname, '../renderer/overlay/overlay.html'));
+    win.loadFile(pageHtml('overlay'));
   }
 
   return win;
@@ -248,7 +250,7 @@ export function createSettingsWindow(): BrowserWindow {
   if (process.env.ELECTRON_RENDERER_URL) {
     win.loadURL(`${process.env.ELECTRON_RENDERER_URL}/src/renderer/settings/settings.html`);
   } else {
-    win.loadFile(join(__dirname, '../renderer/settings/settings.html'));
+    win.loadFile(pageHtml('settings'));
   }
 
   win.once('ready-to-show', () => win.show());
@@ -281,7 +283,7 @@ export function createBoardWindow(): BrowserWindow {
   if (process.env.ELECTRON_RENDERER_URL) {
     win.loadURL(`${process.env.ELECTRON_RENDERER_URL}/src/renderer/board/board.html`);
   } else {
-    win.loadFile(join(__dirname, '../renderer/board/board.html'));
+    win.loadFile(pageHtml('board'));
   }
 
   win.once('ready-to-show', () => win.show());
