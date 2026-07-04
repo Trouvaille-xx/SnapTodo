@@ -95,13 +95,12 @@ export async function analyzeImage(
       }),
     });
 
+    // 输出请求摘要
+    console.log('[llm] 请求已发送，图片 URL 前缀:', imageBase64.slice(0, 60), '...');
+
     if (!resp.ok) {
-      const errorText = await resp.text().catch(() => 'unknown error');
-      console.error('[llm] API 返回错误 %d: %s', resp.status, errorText.slice(0, 500));
-      // 400 常表示模型不支持图片或多模态
-      if (resp.status === 400) {
-        console.error('[llm] 提示：请确认模型 %s 支持视觉/图片输入（多模态模型如 gpt-4o, claude-3.5-sonnet, gemini-1.5-flash）', config.model);
-      }
+      const errorText = await resp.text().catch(() => 'unknown');
+      console.error('[llm] API 返回 %d，完整响应:', resp.status, errorText);
       return { asker: '未知', todoItems: [] };
     }
 
