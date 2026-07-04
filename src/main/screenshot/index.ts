@@ -121,11 +121,10 @@ export function createScreenshotManager(
 
       // 获取鼠标所在显示器
       const cp = screen.getCursorScreenPoint();
-      // getCursorScreenPoint 返回的原生 Point 对象在某些 Electron 版本
-      // 不能直接传给 getDisplayMatching，需要转成普通 POJO
-      const cursorPoint = { x: Math.round(cp.x), y: Math.round(cp.y) };
-      console.log('[screenshot] cursorPoint=', cursorPoint);
-      const display = screen.getDisplayMatching(cursorPoint);
+      // getDisplayMatching 需要 Rectangle（x, y, width, height），不是 Point
+      const display = screen.getDisplayMatching(
+        { x: Math.round(cp.x), y: Math.round(cp.y), width: 1, height: 1 }
+      );
       console.log('[screenshot] display=', display.id, display.bounds);
       const { x, y, width, height } = display.bounds;
       const scaleFactor = display.scaleFactor;
