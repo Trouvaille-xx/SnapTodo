@@ -78,3 +78,17 @@ export async function loadConfig(): Promise<AppConfig> {
     return { ...DEFAULT_CONFIG };
   }
 }
+
+export async function writeConfig(cfg: AppConfig): Promise<void> {
+  const configPath = getConfigPath();
+  const tmp = configPath + '.tmp';
+  await mkdir(app.getPath('userData'), { recursive: true });
+  await writeFile(tmp, JSON.stringify(cfg, null, 2), 'utf8');
+  await rename(tmp, configPath);
+}
+
+// 简易 flush（v1 没有 debounce 队列，直接写入即可）
+export async function flush(): Promise<void> {
+  // 当前实现下没有 pending 写；该函数预留给未来 debounce 队列
+  return Promise.resolve();
+}
