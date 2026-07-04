@@ -126,10 +126,8 @@ export function createScreenshotManager(
       const scaleFactor = display.scaleFactor;
 
       // 截屏
-      const sources = await desktopCapturer.getSources({
-        types: ['screen'],
-        thumbnailSize: { width: 0, height: 0 },
-      });
+      console.log('[screenshot] calling getSources with types: ["screen"]');
+      const sources = await desktopCapturer.getSources({ types: ['screen'] });
 
       // 找到对应显示器的截图
       const source = sources.find((s) => {
