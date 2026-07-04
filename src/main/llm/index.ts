@@ -87,7 +87,7 @@ export async function analyzeImage(
             role: 'user',
             content: [
               { type: 'text', text: '请分析这张截图中的聊天记录，提取待办事项。' },
-              { type: 'image_url', image_url: { url: `data:image/png;base64,${imageBase64}` } },
+              { type: 'image_url', image_url: { url: imageBase64 } },
             ],
           },
         ],
