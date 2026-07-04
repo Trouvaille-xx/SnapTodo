@@ -6,9 +6,11 @@ import { resolvePosition, createPetWindow, createToastWindow, createBoardWindow,
 import { createDataStore } from './store';
 import { createScreenshotManager } from './screenshot';
 import { createTray } from './tray';
+import { createPetInputManager } from './pet-input';
 
 let mainWindow: BrowserWindow | null = null;
 let isQuitting = false;
+let petInputDestroy: (() => void) | null = null;
 
 console.log('[boot] starting...');
 app.whenReady().then(async () => {
@@ -24,6 +26,10 @@ app.whenReady().then(async () => {
   const cfg = await loadConfig();
   const position = resolvePosition(cfg);
   mainWindow = createPetWindow(cfg.pet.size, position);
+
+  // ── 宠物鼠标管理（点击穿透 + 悬停检测） ──
+  const petInput = createPetInputManager(mainWindow);
+  petInputDestroy = () => { try { petInput.destroy(); } catch {} };
 
   // ── 数据存储 ──
   const store = createDataStore();
@@ -93,6 +99,7 @@ app.on('before-quit', async (e) => {
   if (!isQuitting) {
     e.preventDefault();
     isQuitting = true;
+    if (petInputDestroy) petInputDestroy();
     await flush();
     await flushPending();
     unregisterAllHotkeys();
