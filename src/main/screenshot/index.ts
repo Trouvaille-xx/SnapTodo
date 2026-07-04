@@ -86,10 +86,15 @@ export function createScreenshotManager(
         todoItems: result.todoItems,
         archived: false,
       };
-      store.add(item);
 
-      const count = result.todoItems.length;
-      showToast(`已落库 ✓ — 提取到 ${count} 条待办`, 3000);
+      if (result.asker === '未知' && result.todoItems.length === 0) {
+        store.add(item);
+        showToast('分析失败，请确认模型支持图片输入（如 gpt-4o / claude-3.5-sonnet）', 5000);
+      } else {
+        store.add(item);
+        const count = result.todoItems.length;
+        showToast(`已落库，提取到 ${count} 条待办`, 3000);
+      }
     } catch (err) {
       console.error('[screenshot] handle region error:', err);
       showToast('分析失败，请检查模型配置', 4000);

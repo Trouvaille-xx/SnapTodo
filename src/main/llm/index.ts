@@ -97,7 +97,11 @@ export async function analyzeImage(
 
     if (!resp.ok) {
       const errorText = await resp.text().catch(() => 'unknown error');
-      console.error('[llm] API error:', resp.status, errorText);
+      console.error('[llm] API 返回错误 %d: %s', resp.status, errorText.slice(0, 500));
+      // 400 常表示模型不支持图片或多模态
+      if (resp.status === 400) {
+        console.error('[llm] 提示：请确认模型 %s 支持视觉/图片输入（多模态模型如 gpt-4o, claude-3.5-sonnet, gemini-1.5-flash）', config.model);
+      }
       return { asker: '未知', todoItems: [] };
     }
 
