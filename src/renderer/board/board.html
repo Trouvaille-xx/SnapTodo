@@ -1,55 +1,152 @@
 <!doctype html>
-<html>
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <title>看板</title>
+  <title>复创</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
-      background: #1a1a24; color: #e0e0e0;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #fff; color: #333;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
       font-size: 14px; min-height: 100vh;
     }
-    .header { padding: 20px 24px 0; }
-    .header h1 { font-size: 20px; font-weight: 600; color: #fff; margin-bottom: 16px; }
-    .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    .filters input { padding: 6px 10px; border: 1px solid #333; border-radius: 6px; background: #22222e; color: #e0e0e0; font-size: 13px; outline: none; }
-    .filters input:focus { border-color: #4A90E2; }
-    .filters input::placeholder { color: #555; }
-    .filters label { display: flex; align-items: center; gap: 4px; font-size: 13px; color: #aaa; cursor: pointer; }
+
+    /* 标签栏 */
+    .tabs {
+      display: flex; border-bottom: 1px solid #e0e0e0;
+      padding: 0 24px; background: #fafafa;
+    }
+    .tab {
+      padding: 12px 20px; cursor: pointer;
+      color: #888; font-size: 14px; border-bottom: 2px solid transparent;
+      margin-bottom: -1px; user-select: none;
+    }
+    .tab:hover { color: #555; }
+    .tab.active { color: #4A90E2; border-bottom-color: #4A90E2; font-weight: 500; }
+
+    /* 内容区 */
+    .panel { display: none; padding: 24px; }
+    .panel.active { display: block; }
+
+    /* 看板筛选栏 */
+    .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 20px; }
+    .filters input[type="text"],
+    .filters input[type="date"] {
+      padding: 6px 10px; border: 1px solid #d0d0d0; border-radius: 6px;
+      font-size: 13px; outline: none; background: #fff; color: #333;
+    }
+    .filters input[type="text"]:focus,
+    .filters input[type="date"]:focus { border-color: #4A90E2; }
+    .filters input::placeholder { color: #999; }
     .search-input { flex: 1; min-width: 160px; }
     .date-input { width: 130px; }
-    .list { padding: 16px 24px 24px; }
-    .empty { text-align: center; color: #555; padding: 60px 0; font-size: 15px; }
-    .card { background: #22222e; border: 1px solid #2a2a38; border-radius: 10px; padding: 16px; margin-bottom: 12px; }
-    .card:hover { border-color: #3a3a4a; }
+    .filters label { display: flex; align-items: center; gap: 4px; font-size: 13px; color: #666; cursor: pointer; }
+
+    /* 卡片列表 */
+    .empty { text-align: center; color: #bbb; padding: 60px 0; font-size: 15px; }
+    .card {
+      border: 1px solid #e8e8e8; border-radius: 8px; padding: 16px;
+      margin-bottom: 12px; background: #fafafa;
+    }
+    .card:hover { border-color: #d0d0d0; }
     .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
-    .card-meta { font-size: 12px; color: #888; }
+    .card-meta { font-size: 12px; color: #999; }
     .card-meta .asker { color: #4A90E2; font-weight: 500; }
-    .card-actions { display: flex; gap: 6px; }
-    .card-actions button { padding: 3px 10px; border: 1px solid #333; border-radius: 4px; background: transparent; color: #aaa; font-size: 11px; cursor: pointer; }
+    .card-actions button {
+      padding: 3px 10px; border: 1px solid #d0d0d0; border-radius: 4px;
+      background: #fff; color: #888; font-size: 11px; cursor: pointer;
+    }
     .card-actions button:hover { border-color: #4A90E2; color: #4A90E2; }
-    .card.archived { opacity: 0.5; }
+    .card.archived { opacity: 0.4; }
     .todo-list { list-style: none; }
-    .todo-item { display: flex; align-items: flex-start; gap: 8px; padding: 4px 0; font-size: 13px; line-height: 1.5; color: #d0d0d0; }
-    .todo-item::before { content: '□'; color: #4A90E2; flex-shrink: 0; }
+    .todo-item {
+      display: flex; align-items: flex-start; gap: 8px;
+      padding: 3px 0; font-size: 13px; line-height: 1.6; color: #555;
+    }
+    .todo-item::before { content: '○'; color: #4A90E2; flex-shrink: 0; }
+
+    /* 设置 */
+    .section { margin-bottom: 24px; }
+    .section-title { font-size: 13px; font-weight: 600; color: #999; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 13px; color: #666; margin-bottom: 4px; }
+    .field input {
+      width: 100%; max-width: 400px; padding: 8px 12px;
+      border: 1px solid #d0d0d0; border-radius: 6px;
+      font-size: 13px; outline: none; background: #fff; color: #333;
+    }
+    .field input:focus { border-color: #4A90E2; }
+    .field input::placeholder { color: #bbb; }
+    #btnSave {
+      padding: 8px 24px; border: none; border-radius: 6px;
+      background: #4A90E2; color: #fff; font-size: 14px; cursor: pointer;
+    }
+    #btnSave:hover { background: #5a9ff2; }
+    #status { display: inline-block; margin-left: 12px; font-size: 13px; color: #4caf50; }
   </style>
 </head>
 <body>
-  <div class="header">
-    <h1>📋 看板</h1>
+  <div class="tabs">
+    <div class="tab active" data-panel="board">记录</div>
+    <div class="tab" data-panel="settings">设置</div>
+  </div>
+
+  <!-- 看板/记录 -->
+  <div class="panel active" id="panel-board">
     <div class="filters">
       <input class="search-input" id="searchInput" type="text" placeholder="搜索提问人或待办内容..." />
       <input class="date-input" id="dateFrom" type="date" />
-      <span style="color:#555">~</span>
+      <span style="color:#bbb"> - </span>
       <input class="date-input" id="dateTo" type="date" />
       <label><input type="checkbox" id="showArchived" /> 显示已归档</label>
-      <button id="btnRefresh" style="padding:6px 12px;border:1px solid #333;border-radius:6px;background:#22222e;color:#aaa;cursor:pointer;font-size:12px;">⟳ 刷新</button>
+      <button id="btnRefresh" style="padding:6px 12px;border:1px solid #d0d0d0;border-radius:6px;background:#fff;color:#888;cursor:pointer;font-size:12px;">刷新</button>
+    </div>
+    <div id="list"></div>
+  </div>
+
+  <!-- 设置 -->
+  <div class="panel" id="panel-settings">
+    <div class="section">
+      <div class="section-title">模型配置</div>
+      <div class="field">
+        <label for="baseUrl">Base URL</label>
+        <input id="baseUrl" type="text" placeholder="https://api.openai.com/v1" />
+      </div>
+      <div class="field">
+        <label for="model">Model</label>
+        <input id="model" type="text" placeholder="gpt-4o" />
+      </div>
+      <div class="field">
+        <label for="apiKey">API Key</label>
+        <input id="apiKey" type="password" placeholder="sk-..." />
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title">快捷键</div>
+      <div class="field">
+        <label for="hotkey">截图快捷键</label>
+        <input id="hotkey" type="text" placeholder="Ctrl+Shift+A" readonly style="background:#f5f5f5;" />
+      </div>
+    </div>
+    <div style="margin-top:24px;">
+      <button id="btnSave">保存</button>
+      <span id="status"></span>
     </div>
   </div>
-  <div class="list" id="list"></div>
+
   <script>
     (function() {
+      // ======== 标签切换 ========
+      document.querySelectorAll('.tab').forEach(function(t) {
+        t.addEventListener('click', function() {
+          document.querySelectorAll('.tab').forEach(function(x) { x.classList.remove('active'); });
+          document.querySelectorAll('.panel').forEach(function(x) { x.classList.remove('active'); });
+          t.classList.add('active');
+          document.getElementById('panel-' + t.dataset.panel).classList.add('active');
+        });
+      });
+
+      // ======== 看板 ========
       var searchInput = document.getElementById('searchInput');
       var dateFrom = document.getElementById('dateFrom');
       var dateTo = document.getElementById('dateTo');
@@ -58,16 +155,16 @@
       var listEl = document.getElementById('list');
 
       function escHtml(s) {
-        return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       }
 
       function fmtDate(iso) {
         var d = new Date(iso);
-        var pad = function(n) { return String(n).padStart(2, '0'); };
-        return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+        var p = function(n) { return String(n).padStart(2, '0'); };
+        return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
       }
 
-      function render() {
+      function renderBoard() {
         if (!window.boardApi) return;
         var filter = {};
         var s = searchInput.value.trim();
@@ -77,18 +174,18 @@
         if (showArchived.checked) filter.showArchived = true;
 
         window.boardApi.list(filter).then(function(items) {
-          if (!items || items.length === 0) {
-            listEl.innerHTML = '<div class="empty">暂无待办事项</div>';
+          if (!items || !items.length) {
+            listEl.innerHTML = '<div class="empty">暂无待办事项。使用 Ctrl+Shift+A 截图捕获第一条记录。</div>';
             return;
           }
           listEl.innerHTML = items.map(function(item) {
-            return '<div class="card ' + (item.archived ? 'archived' : '') + '">' +
+            return '<div class="card' + (item.archived ? ' archived' : '') + '">' +
               '<div class="card-header">' +
-                '<div class="card-meta">📅 ' + fmtDate(item.capturedAt) + ' · 👤 <span class="asker">' + escHtml(item.asker) + '</span></div>' +
+                '<div class="card-meta">' + fmtDate(item.capturedAt) + ' &middot; <span class="asker">' + escHtml(item.asker) + '</span></div>' +
                 '<div class="card-actions">' +
                   (item.archived
-                    ? '<button class="btn-unarchive" data-id="' + item.id + '">📌 取消归档</button>'
-                    : '<button class="btn-archive" data-id="' + item.id + '">📌 归档</button>') +
+                    ? '<button class="btn-unarchive" data-id="' + item.id + '">取消归档</button>'
+                    : '<button class="btn-archive" data-id="' + item.id + '">归档</button>') +
                 '</div>' +
               '</div>' +
               '<ul class="todo-list">' +
@@ -97,31 +194,61 @@
             '</div>';
           }).join('');
 
-          // 绑定按钮事件
           listEl.querySelectorAll('.btn-archive').forEach(function(btn) {
-            btn.addEventListener('click', function() {
-              window.boardApi.archive(btn.getAttribute('data-id')).then(render);
-            });
+            btn.addEventListener('click', function() { window.boardApi.archive(btn.dataset.id).then(renderBoard); });
           });
           listEl.querySelectorAll('.btn-unarchive').forEach(function(btn) {
-            btn.addEventListener('click', function() {
-              window.boardApi.unarchive(btn.getAttribute('data-id')).then(render);
-            });
+            btn.addEventListener('click', function() { window.boardApi.unarchive(btn.dataset.id).then(renderBoard); });
           });
         });
       }
 
       var timer;
-      searchInput.addEventListener('input', function() {
-        clearTimeout(timer);
-        timer = setTimeout(render, 300);
-      });
-      dateFrom.addEventListener('change', render);
-      dateTo.addEventListener('change', render);
-      showArchived.addEventListener('change', render);
-      btnRefresh.addEventListener('click', render);
+      searchInput.addEventListener('input', function() { clearTimeout(timer); timer = setTimeout(renderBoard, 300); });
+      dateFrom.addEventListener('change', renderBoard);
+      dateTo.addEventListener('change', renderBoard);
+      showArchived.addEventListener('change', renderBoard);
+      btnRefresh.addEventListener('click', renderBoard);
+      renderBoard();
 
-      render();
+      // ======== 设置 ========
+      var baseUrl = document.getElementById('baseUrl');
+      var model = document.getElementById('model');
+      var apiKey = document.getElementById('apiKey');
+      var hotkey = document.getElementById('hotkey');
+      var btnSave = document.getElementById('btnSave');
+      var status = document.getElementById('status');
+
+      if (window.settingsApi) {
+        window.settingsApi.load().then(function(data) {
+          baseUrl.value = data.baseUrl || '';
+          model.value = data.model || '';
+          apiKey.value = data.apiKey || '';
+          hotkey.value = data.screenshotHotkey || 'Ctrl+Shift+A';
+        });
+      }
+
+      btnSave.addEventListener('click', function() {
+        btnSave.disabled = true;
+        status.textContent = '保存中...';
+        status.style.color = '#999';
+        if (window.settingsApi) {
+          window.settingsApi.save({
+            baseUrl: baseUrl.value.trim(),
+            model: model.value.trim(),
+            apiKey: apiKey.value.trim(),
+            screenshotHotkey: hotkey.value.trim() || 'Ctrl+Shift+A',
+          }).then(function() {
+            status.textContent = '已保存';
+            status.style.color = '#4caf50';
+          }).catch(function() {
+            status.textContent = '保存失败';
+            status.style.color = '#f44336';
+          }).finally(function() {
+            btnSave.disabled = false;
+          });
+        }
+      });
     })();
   </script>
 </body>

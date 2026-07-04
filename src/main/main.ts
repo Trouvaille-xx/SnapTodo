@@ -1,8 +1,8 @@
-import { app, BrowserWindow, ipcMain, globalShortcut } from 'electron';
+import { app, BrowserWindow, ipcMain } from 'electron';
 import { loadConfig, flush } from './config';
 import { registerHotkey, unregisterAllHotkeys } from './hotkey';
 import { registerIpc, flushPending, registerSettingsIpc, registerStoreIpc } from './ipc';
-import { resolvePosition, createPetWindow, createToastWindow, createBoardWindow, createSettingsWindow } from './windows';
+import { resolvePosition, createPetWindow, createToastWindow } from './windows';
 import { createDataStore } from './store';
 import { createScreenshotManager } from './screenshot';
 import { createTray } from './tray';
@@ -47,15 +47,6 @@ app.whenReady().then(async () => {
   registerSettingsIpc();
   registerStoreIpc(store);
 
-  // ── 应用内打开看板/设置 ──
-  ipcMain.on('app:open-board', () => {
-    createBoardWindow();
-  });
-
-  ipcMain.on('app:open-settings', () => {
-    createSettingsWindow();
-  });
-
   // Log renderer errors via IPC
   ipcMain.on('pet:log-error', (_event, msg) => {
     console.error('[renderer-err]', msg);
@@ -66,7 +57,7 @@ app.whenReady().then(async () => {
     if (mainWindow && !mainWindow.isDestroyed()) {
       createToastWindow(
         mainWindow.getBounds(),
-        '（示例）助手提示语，3 秒后自动消失',
+        '示例提示语，3 秒后自动消失',
         cfg.toast.defaultDurationMs,
       );
     }

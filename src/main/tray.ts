@@ -1,9 +1,8 @@
 import { app, BrowserWindow, Menu, Tray, nativeImage } from 'electron';
-import { createSettingsWindow, createBoardWindow } from './windows';
+import { createBoardWindow } from './windows';
 import { deflateSync } from 'zlib';
 
 let tray: Tray | null = null;
-let settingsWindow: BrowserWindow | null = null;
 let boardWindow: BrowserWindow | null = null;
 
 /**
@@ -15,38 +14,23 @@ export function createTray(): void {
 
   const contextMenu = Menu.buildFromTemplate([
     {
-      label: '📋 看板',
+      label: '复创',
       click: () => openBoard(),
-    },
-    {
-      label: '⚙️ 设置',
-      click: () => openSettings(),
     },
     { type: 'separator' },
     {
-      label: '🚪 退出',
+      label: '退出',
       click: () => {
         app.quit();
       },
     },
   ]);
 
-  tray.setToolTip('桌面助手');
+  tray.setToolTip('复创');
   tray.setContextMenu(contextMenu);
 
   // 双击打开看板
   tray.on('double-click', () => openBoard());
-}
-
-function openSettings(): void {
-  if (settingsWindow && !settingsWindow.isDestroyed()) {
-    settingsWindow.focus();
-    return;
-  }
-  settingsWindow = createSettingsWindow();
-  settingsWindow.on('closed', () => {
-    settingsWindow = null;
-  });
 }
 
 function openBoard(): void {
