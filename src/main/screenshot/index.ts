@@ -121,12 +121,18 @@ export function createScreenshotManager(
 
       // 获取鼠标所在显示器
       const cursorPoint = screen.getCursorScreenPoint();
+      console.log('[screenshot] cursorPoint=', cursorPoint);
       const display = screen.getDisplayMatching(cursorPoint);
+      console.log('[screenshot] display=', display.id, display.bounds);
       const { x, y, width, height } = display.bounds;
       const scaleFactor = display.scaleFactor;
 
       // 截屏
-      console.log('[screenshot] calling getSources with types: ["screen"]');
+      if (!desktopCapturer) {
+        throw new Error('desktopCapturer is undefined');
+      }
+      console.log('[screenshot] desktopCapturer type=', typeof desktopCapturer,
+        'getSources type=', typeof desktopCapturer.getSources);
       const sources = await desktopCapturer.getSources({ types: ['screen'] });
 
       // 找到对应显示器的截图
