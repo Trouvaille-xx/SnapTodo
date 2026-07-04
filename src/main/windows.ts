@@ -1,4 +1,6 @@
-import { screen } from 'electron';
+import { screen, BrowserWindow } from 'electron';
+import { join } from 'path';
+import { setLayerDesktopPet } from './layer';
 import type { AppConfig } from './config';
 
 export function clamp(value: number, min: number, max: number): number {
@@ -66,4 +68,40 @@ export function isPointInVisibleShape(
   r = 16,
 ): boolean {
   return (localX - cx) ** 2 + (localY - cy) ** 2 <= r * r;
+}
+
+export function createPetWindow(size: { width: number; height: number }, position: { x: number; y: number }): BrowserWindow {
+  const win = new BrowserWindow({
+    width: size.width,
+    height: size.height,
+    x: position.x,
+    y: position.y,
+    transparent: true,
+    frame: false,
+    resizable: false,
+    movable: false,
+    minimizable: false,
+    maximizable: false,
+    skipTaskbar: true,
+    focusable: false,
+    hasShadow: false,
+    show: true,
+    webPreferences: {
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      preload: join(__dirname, '../preload/preload.js'),
+    },
+  });
+
+  setLayerDesktopPet(win);
+
+  // 加载 pet 页面
+  if (process.env.NODE_ENV === 'development' || process.env.ELECTRON_RENDERER_URL) {
+    win.loadURL(`http://localhost:5173/src/renderer/pet/pet.html`);
+  } else {
+    win.loadFile(join(__dirname, '../renderer/pet/pet.html'));
+  }
+
+  return win;
 }
