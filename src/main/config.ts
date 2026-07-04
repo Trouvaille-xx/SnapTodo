@@ -1,5 +1,6 @@
 import { app } from 'electron';
-import { readFile, writeFile, rename, mkdir } from 'fs/promises';
+import { readFile, writeFile, mkdir } from 'fs/promises';
+import { existsSync, unlinkSync, copyFileSync, renameSync } from 'fs';
 import { join } from 'path';
 
 export interface AppConfig {
@@ -70,9 +71,15 @@ export async function loadConfig(): Promise<AppConfig> {
     if (err.code !== 'ENOENT') {
       console.warn('[config] failed to parse, backing up:', err);
       try {
-        await rename(configPath, configPath + '.bak');
+        renameSync(configPath, configPath + '.bak');
       } catch {
-        // ignore
+        // EXDEV or other rename failure
+        try {
+          copyFileSync(configPath, configPath + '.bak');
+          unlinkSync(configPath);
+        } catch {
+          // ignore
+        }
       }
     }
     return { ...DEFAULT_CONFIG };
@@ -84,7 +91,18 @@ export async function writeConfig(cfg: AppConfig): Promise<void> {
   const tmp = configPath + '.tmp';
   await mkdir(app.getPath('userData'), { recursive: true });
   await writeFile(tmp, JSON.stringify(cfg, null, 2), 'utf8');
-  await rename(tmp, configPath);
+  try {
+    renameSync(tmp, configPath);
+  } catch (e: any) {
+    // EXDEV: cross-device link (Windows junction / reparse point)
+    // 回退到 copyFile + unlink
+    if (e.code === 'EXDEV') {
+      copyFileSync(tmp, configPath);
+      unlinkSync(tmp);
+    } else {
+      throw e;
+    }
+  }
 }
 
 // 简易 flush（v1 没有 debounce 队列，直接写入即可）

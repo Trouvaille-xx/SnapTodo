@@ -4,6 +4,7 @@ interface PetApi {
   onInit(cb: (init: { x: number; y: number; layer: string }) => void): void;
   savePosition(x: number, y: number): void;
   moveWindow(x: number, y: number): void;
+  logError(msg: string): void;
 }
 
 declare global {
@@ -12,40 +13,60 @@ declare global {
   }
 }
 
-function isPointInCircle(localX: number, localY: number, cx: number, cy: number, r: number): boolean {
-  return (localX - cx) ** 2 + (localY - cy) ** 2 <= r * r;
+function main() {
+  let isDragging = false;
+  let dragStart = { winX: 0, winY: 0, mouseX: 0, mouseY: 0 };
+  let lastScreenPos = { x: 0, y: 0 };
+  let rafId: number | null = null;
+
+  const stage = document.getElementById('petStage');
+  if (!stage) {
+    window.petApi.logError('petStage not found');
+    return;
+  }
+
+  stage.addEventListener('mousedown', (e: MouseEvent) => {
+    isDragging = true;
+    dragStart = {
+      winX: lastScreenPos.x,
+      winY: lastScreenPos.y,
+      mouseX: e.screenX,
+      mouseY: e.screenY,
+    };
+    stage.classList.add('pressed');
+    e.preventDefault();
+  });
+
+  document.addEventListener('mousemove', (e: MouseEvent) => {
+    if (!isDragging) return;
+    const dx = e.screenX - dragStart.mouseX;
+    const dy = e.screenY - dragStart.mouseY;
+    lastScreenPos = { x: dragStart.winX + dx, y: dragStart.winY + dy };
+    if (!rafId) {
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        window.petApi.moveWindow(lastScreenPos.x, lastScreenPos.y);
+      });
+    }
+  });
+
+  document.addEventListener('mouseup', () => {
+    if (stage) stage.classList.remove('pressed');
+    if (!isDragging) return;
+    isDragging = false;
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    window.petApi.savePosition(lastScreenPos.x, lastScreenPos.y);
+  });
+
+  try {
+    window.petApi.onInit((init) => {
+      lastScreenPos = { x: init.x, y: init.y };
+    });
+  } catch (err) {
+    window.petApi.logError('onInit error: ' + String(err));
+  }
 }
 
-let isDragging = false;
-let dragOffset = { x: 0, y: 0 };
-let lastPosition = { x: 0, y: 0 };
-
-const stage = document.getElementById('petStage')!;
-
-stage.addEventListener('mousedown', (e: MouseEvent) => {
-  const rect = stage.getBoundingClientRect();
-  const localX = e.clientX - rect.left;
-  const localY = e.clientY - rect.top;
-  if (!isPointInCircle(localX, localY, 16, 16, 16)) return;
-
-  isDragging = true;
-  dragOffset = { x: e.screenX - rect.left, y: e.screenY - rect.top };
-  e.preventDefault();
-});
-
-document.addEventListener('mousemove', (e: MouseEvent) => {
-  if (!isDragging) return;
-  lastPosition = { x: e.screenX - dragOffset.x, y: e.screenY - dragOffset.y };
-  window.petApi.moveWindow(lastPosition.x, lastPosition.y);
-});
-
-document.addEventListener('mouseup', () => {
-  if (!isDragging) return;
-  isDragging = false;
-  window.petApi.savePosition(lastPosition.x, lastPosition.y);
-});
-
-window.petApi.onInit((init) => {
-  lastPosition = { x: init.x, y: init.y };
-  console.log('[pet] initialized at', init.x, init.y);
-});
+try { main(); } catch (err) {
+  try { window.petApi.logError('fatal: ' + String(err)); } catch {}
+}

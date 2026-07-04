@@ -1,4 +1,4 @@
-import { app, BrowserWindow } from 'electron';
+import { app, BrowserWindow, ipcMain } from 'electron';
 import { loadConfig, flush } from './config';
 import { registerHotkey, unregisterAllHotkeys } from './hotkey';
 import { registerIpc, flushPending } from './ipc';
@@ -7,7 +7,10 @@ import { resolvePosition, createPetWindow, createToastWindow } from './windows';
 let mainWindow: BrowserWindow | null = null;
 let isQuitting = false;
 
+console.log('[boot] starting...');
 app.whenReady().then(async () => {
+  console.log('[boot] app ready');
+  try {
   if (!app.requestSingleInstanceLock()) {
     app.quit();
     return;
@@ -19,6 +22,11 @@ app.whenReady().then(async () => {
   const position = resolvePosition(cfg);
   mainWindow = createPetWindow(cfg.pet.size, position);
 
+  // Log renderer errors
+  mainWindow.webContents.on('console-message', (_e, level, msg) => {
+    if (level >= 2) console.error('[renderer]', msg);
+  });
+
   mainWindow.webContents.once('did-finish-load', () => {
     mainWindow?.webContents.send('pet:init', {
       x: position.x, y: position.y, layer: 'desktop-pet' as const,
@@ -26,6 +34,11 @@ app.whenReady().then(async () => {
   });
 
   registerIpc();
+
+  // Log renderer errors via IPC
+  ipcMain.on('pet:log-error', (_event, msg) => {
+    console.error('[renderer-err]', msg);
+  });
 
   registerHotkey(cfg.hotkey, () => {
     if (mainWindow && !mainWindow.isDestroyed()) {
@@ -40,6 +53,10 @@ app.whenReady().then(async () => {
   mainWindow.webContents.on('render-process-gone', () => {
     console.error('[main] pet renderer crashed');
   });
+  } catch (err) {
+    console.error('[boot] fatal error:', err);
+    app.quit();
+  }
 });
 
 app.on('before-quit', async (e) => {

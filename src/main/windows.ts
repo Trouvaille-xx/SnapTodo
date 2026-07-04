@@ -1,6 +1,6 @@
 import { screen, BrowserWindow } from 'electron';
 import { join } from 'path';
-import { setLayerDesktopPet, setLayerFloating } from './layer';
+import { setLayerFloating } from './layer';
 import type { AppConfig } from './config';
 
 export function clamp(value: number, min: number, max: number): number {
@@ -85,7 +85,7 @@ export function createPetWindow(size: { width: number; height: number }, positio
     skipTaskbar: true,
     focusable: false,
     hasShadow: false,
-    show: true,
+    show: false,
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false,
@@ -94,7 +94,8 @@ export function createPetWindow(size: { width: number; height: number }, positio
     },
   });
 
-  setLayerDesktopPet(win);
+  // 不设 alwaysOnTop → 普通窗口，自然在其它应用窗口之下
+  win.show();
 
   // 加载 pet 页面
   if (process.env.NODE_ENV === 'development' || process.env.ELECTRON_RENDERER_URL) {
@@ -114,8 +115,9 @@ export function createToastWindow(
   const toastWidth = Math.min(Math.max(message.length * 14 + 32, 80), 400);
   const toastSize = { width: toastWidth, height: 48 };
 
-  const primaryDisplay = screen.getPrimaryDisplay();
-  const workArea = primaryDisplay.workArea;
+  // 使用 pet 所在显示器，而不是主显示器
+  const display = screen.getDisplayMatching(anchorBounds);
+  const workArea = display.workArea;
   const pos = calculateToastPosition(anchorBounds, toastSize, workArea);
 
   const win = new BrowserWindow({

@@ -22,6 +22,9 @@ contextBridge.exposeInMainWorld('petApi', {
   moveWindow: (x: number, y: number) => {
     ipcRenderer.send('pet:move', { x, y });
   },
+  logError: (msg: string) => {
+    ipcRenderer.send('pet:log-error', msg);
+  },
 });
 
 contextBridge.exposeInMainWorld('toastApi', {

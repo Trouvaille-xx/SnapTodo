@@ -1,4 +1,4 @@
-import { ipcMain, BrowserWindow, WebContents } from 'electron';
+import { ipcMain, BrowserWindow } from 'electron';
 import { loadConfig, writeConfig } from './config';
 
 export function registerIpc(): void {
@@ -6,7 +6,7 @@ export function registerIpc(): void {
   let saveTimer: ReturnType<typeof setTimeout> | null = null;
 
   ipcMain.on('pet:move', (event, pos: { x: number; y: number }) => {
-    const win = BrowserWindow.fromWebContents(event.sender as WebContents);
+    const win = BrowserWindow.fromWebContents(event.sender);
     if (win) {
       win.setPosition(pos.x, pos.y);
     }
@@ -17,11 +17,15 @@ export function registerIpc(): void {
     if (saveTimer) clearTimeout(saveTimer);
     saveTimer = setTimeout(async () => {
       if (!pendingPosition) return;
-      const cfg = await loadConfig();
-      cfg.position.x = pendingPosition.x;
-      cfg.position.y = pendingPosition.y;
-      if (cfg.position.displayId === -1) cfg.position.displayId = 1;
-      await writeConfig(cfg);
+      try {
+        const cfg = await loadConfig();
+        cfg.position.x = pendingPosition.x;
+        cfg.position.y = pendingPosition.y;
+        if (cfg.position.displayId === -1) cfg.position.displayId = 1;
+        await writeConfig(cfg);
+      } catch (err) {
+        console.error('[ipc] failed to save position:', err);
+      }
       pendingPosition = null;
     }, 500);
   });
