@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { DEFAULT_CONFIG, type AppConfig } from '../../src/main/config';
+import { DEFAULT_CONFIG } from '../../src/main/config';
 
 describe('DEFAULT_CONFIG', () => {
   it('version 为 1', () => {
@@ -22,8 +22,9 @@ describe('DEFAULT_CONFIG', () => {
     expect(DEFAULT_CONFIG.toast.defaultDurationMs).toBe(3000);
   });
 
-  it('满足 AppConfig 类型', () => {
-    const cfg: AppConfig = DEFAULT_CONFIG;
-    expect(cfg).toBeDefined();
+  it('shape 匹配 AppConfig 的所有键', () => {
+    expect(Object.keys(DEFAULT_CONFIG).sort()).toEqual(
+      ['hotkey', 'pet', 'position', 'toast', 'version'].sort()
+    );
   });
 });
