@@ -57,3 +57,13 @@ export function calculateToastPosition(
   const belowX = Math.max(workArea.x + 16, Math.min(petBounds.x, workArea.x + workArea.width - toastSize.width - 16));
   return { x: belowX, y: petBounds.y + petBounds.height + gap };
 }
+
+export function isPointInVisibleShape(
+  localX: number,
+  localY: number,
+  cx = 16,
+  cy = 16,
+  r = 16,
+): boolean {
+  return (localX - cx) ** 2 + (localY - cy) ** 2 <= r * r;
+}
