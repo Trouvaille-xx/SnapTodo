@@ -97,8 +97,13 @@ export function createPetWindow(size: { width: number; height: number }, positio
   // 不设 alwaysOnTop → 普通窗口，自然在其它应用窗口之下
 
   // 加载 pet 页面
+  const petUrl = process.env.ELECTRON_RENDERER_URL
+    ? `${process.env.ELECTRON_RENDERER_URL}/src/renderer/pet/pet.html`
+    : '';
+  console.log('[pet] URL:', petUrl || 'file://');
+
   if (process.env.ELECTRON_RENDERER_URL) {
-    win.loadURL(`${process.env.ELECTRON_RENDERER_URL}/src/renderer/pet/pet.html`);
+    win.loadURL(petUrl);
   } else {
     win.loadFile(join(__dirname, '../renderer/pet/pet.html'));
   }
@@ -116,6 +121,14 @@ export function createPetWindow(size: { width: number; height: number }, positio
       win.show();
     }
   }, 5000);
+
+  win.webContents.on('did-fail-load', (_event, errorCode, errorDescription, validatedURL) => {
+    console.error('[pet] did-fail-load:', errorCode, errorDescription, 'URL:', validatedURL);
+  });
+
+  win.webContents.on('console-message', (_event, level, message) => {
+    if (level >= 2) console.error('[pet-renderer]', message);
+  });
 
   return win;
 }
