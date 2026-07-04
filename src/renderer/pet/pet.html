@@ -1,34 +1,24 @@
 <!doctype html>
-<html lang="zh-CN">
+<html>
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Floating Pet</title>
   <style>
     * { margin: 0; padding: 0; }
     html, body {
-      width: 100%; height: 100%;
-      overflow: hidden;
+      width: 64px; height: 64px;
       background: transparent;
       user-select: none;
     }
     #pet {
-      width: 100%; height: 100%;
+      width: 64px; height: 64px;
       border-radius: 50%;
-      /* 纯色背景 + box-shadow 做立体感，避免渐变在透明窗口的合成问题 */
       background: #4A90E2;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.25), inset 0 -2px 4px rgba(0,0,0,0.15);
       cursor: grab;
-      transition: transform 0.12s ease, box-shadow 0.12s ease;
-    }
-    #pet:active, #pet.pressed {
-      cursor: grabbing;
-      transform: scale(0.92);
-      box-shadow: 0 1px 3px rgba(0,0,0,0.35), inset 0 -2px 4px rgba(0,0,0,0.15);
     }
   </style>
 </head>
-<body style="background:transparent;margin:0;padding:0;">
+<body>
   <div id="pet"></div>
   <script>
     (function() {
@@ -38,10 +28,7 @@
       var rafId = null;
       var pet = document.getElementById('pet');
 
-      if (!pet) {
-        if (window.petApi) window.petApi.logError('pet not found');
-        return;
-      }
+      if (!pet) return;
 
       pet.addEventListener('mousedown', function(e) {
         isDragging = true;
@@ -51,7 +38,6 @@
           mouseX: e.screenX,
           mouseY: e.screenY,
         };
-        pet.classList.add('pressed');
         e.preventDefault();
       });
 
@@ -69,7 +55,6 @@
       });
 
       document.addEventListener('mouseup', function() {
-        pet.classList.remove('pressed');
         if (!isDragging) return;
         isDragging = false;
         if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
