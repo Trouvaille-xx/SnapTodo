@@ -62,12 +62,15 @@ export async function analyzeImage(
   config: ModelConfig,
 ): Promise<AnalysisResult> {
   if (!config.baseUrl || !config.model || !config.apiKey) {
+    console.log('[llm] 未配置模型，跳过分析');
     return { asker: '未知', todoItems: [] };
   }
 
   // 确保 baseUrl 不以斜杠结尾
   const baseUrl = config.baseUrl.replace(/\/+$/, '');
   const url = `${baseUrl}/chat/completions`;
+
+  console.log('[llm] 正在调用模型... %s [%s] 图片大小=%d chars', url, config.model, imageBase64.length);
 
   try {
     const resp = await fetch(url, {
@@ -103,10 +106,11 @@ export async function analyzeImage(
     };
     const content = data.choices?.[0]?.message?.content;
     if (!content) {
-      console.error('[llm] empty response');
+      console.error('[llm] 响应为空');
       return { asker: '未知', todoItems: [] };
     }
 
+    console.log('[llm] 模型返回内容: %s', content.slice(0, 200));
     const parsed = extractJson(content);
     if (!parsed) {
       console.error('[llm] failed to parse JSON from response:', content);
@@ -115,10 +119,11 @@ export async function analyzeImage(
 
     const result = validateResult(parsed);
     if (!result) {
-      console.error('[llm] invalid result structure:', parsed);
+      console.error('[llm] 结果结构无效:', JSON.stringify(parsed));
       return { asker: '未知', todoItems: [] };
     }
 
+    console.log('[llm] 分析完成 asker=%s todoItems=%d 条', result.asker, result.todoItems.length);
     return result;
   } catch (err) {
     console.error('[llm] request failed:', err);

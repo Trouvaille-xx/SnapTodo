@@ -129,13 +129,14 @@ export function createScreenshotManager(
       const { x, y, width, height } = display.bounds;
       const scaleFactor = display.scaleFactor;
 
-      // 截屏
-      if (!desktopCapturer) {
-        throw new Error('desktopCapturer is undefined');
-      }
-      console.log('[screenshot] desktopCapturer type=', typeof desktopCapturer,
-        'getSources type=', typeof desktopCapturer.getSources);
-      const sources = await desktopCapturer.getSources({ types: ['screen'] });
+      // 截屏 — thumbnail 用屏幕原生分辨率避免糊
+      const sources = await desktopCapturer.getSources({
+        types: ['screen'],
+        thumbnailSize: {
+          width: Math.round(width * scaleFactor),
+          height: Math.round(height * scaleFactor),
+        },
+      });
 
       // 找到对应显示器的截图
       const source = sources.find((s) => {
