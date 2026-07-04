@@ -1,8 +1,11 @@
-import { app, BrowserWindow, ipcMain } from 'electron';
+import { app, BrowserWindow, ipcMain, globalShortcut } from 'electron';
 import { loadConfig, flush } from './config';
 import { registerHotkey, unregisterAllHotkeys } from './hotkey';
-import { registerIpc, flushPending } from './ipc';
-import { resolvePosition, createPetWindow, createToastWindow } from './windows';
+import { registerIpc, flushPending, registerSettingsIpc, registerStoreIpc } from './ipc';
+import { resolvePosition, createPetWindow, createToastWindow, createBoardWindow, createSettingsWindow } from './windows';
+import { createDataStore } from './store';
+import { createScreenshotManager } from './screenshot';
+import { createTray } from './tray';
 
 let mainWindow: BrowserWindow | null = null;
 let isQuitting = false;
@@ -22,6 +25,12 @@ app.whenReady().then(async () => {
   const position = resolvePosition(cfg);
   mainWindow = createPetWindow(cfg.pet.size, position);
 
+  // ── 数据存储 ──
+  const store = createDataStore();
+
+  // ── 截图管理器 ──
+  const screenshotManager = createScreenshotManager(mainWindow, store);
+
   // Log renderer errors
   mainWindow.webContents.on('console-message', (_e, level, msg) => {
     if (level >= 2) console.error('[renderer]', msg);
@@ -33,13 +42,26 @@ app.whenReady().then(async () => {
     });
   });
 
+  // ── IPC ──
   registerIpc();
+  registerSettingsIpc();
+  registerStoreIpc(store);
+
+  // ── 应用内打开看板/设置 ──
+  ipcMain.on('app:open-board', () => {
+    createBoardWindow();
+  });
+
+  ipcMain.on('app:open-settings', () => {
+    createSettingsWindow();
+  });
 
   // Log renderer errors via IPC
   ipcMain.on('pet:log-error', (_event, msg) => {
     console.error('[renderer-err]', msg);
   });
 
+  // ── 热键：原有的 F1 触发示例 toast ──
   registerHotkey(cfg.hotkey, () => {
     if (mainWindow && !mainWindow.isDestroyed()) {
       createToastWindow(
@@ -49,6 +71,14 @@ app.whenReady().then(async () => {
       );
     }
   });
+
+  // ── 热键：截图 ──
+  registerHotkey(cfg.screenshot.hotkey, () => {
+    screenshotManager.startCapture();
+  });
+
+  // ── 系统托盘 ──
+  createTray();
 
   mainWindow.webContents.on('render-process-gone', () => {
     console.error('[main] pet renderer crashed');

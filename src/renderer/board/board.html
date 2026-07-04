@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>看板</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #1a1a24;
+      color: #e0e0e0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 14px;
+      min-height: 100vh;
+    }
+
+    /* ── 头部 ───────────────────────────── */
+    .header {
+      padding: 20px 24px 0;
+    }
+    .header h1 {
+      font-size: 20px;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 16px;
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .filters input,
+    .filters select {
+      padding: 6px 10px;
+      border: 1px solid #333;
+      border-radius: 6px;
+      background: #22222e;
+      color: #e0e0e0;
+      font-size: 13px;
+      outline: none;
+    }
+    .filters input:focus {
+      border-color: #4A90E2;
+    }
+    .filters input::placeholder { color: #555; }
+    .filters label {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 13px;
+      color: #aaa;
+      cursor: pointer;
+    }
+    .filters label input[type="checkbox"] {
+      accent-color: #4A90E2;
+    }
+    .search-input {
+      flex: 1;
+      min-width: 160px;
+    }
+    .date-input {
+      width: 130px;
+    }
+
+    /* ── 列表 ───────────────────────────── */
+    .list {
+      padding: 16px 24px 24px;
+    }
+    .empty {
+      text-align: center;
+      color: #555;
+      padding: 60px 0;
+      font-size: 15px;
+    }
+    .card {
+      background: #22222e;
+      border: 1px solid #2a2a38;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 12px;
+      transition: border-color 0.15s;
+    }
+    .card:hover {
+      border-color: #3a3a4a;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+    .card-meta {
+      font-size: 12px;
+      color: #888;
+    }
+    .card-meta .asker {
+      color: #4A90E2;
+      font-weight: 500;
+    }
+    .card-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .card-actions button {
+      padding: 3px 10px;
+      border: 1px solid #333;
+      border-radius: 4px;
+      background: transparent;
+      color: #aaa;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .card-actions button:hover {
+      border-color: #4A90E2;
+      color: #4A90E2;
+    }
+    .card-actions .btn-archived {
+      border-color: #555;
+      color: #666;
+    }
+    .todo-list {
+      list-style: none;
+    }
+    .todo-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 4px 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #d0d0d0;
+    }
+    .todo-item::before {
+      content: '□';
+      color: #4A90E2;
+      flex-shrink: 0;
+    }
+    .card.archived {
+      opacity: 0.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>📋 看板</h1>
+    <div class="filters">
+      <input class="search-input" id="searchInput" type="text" placeholder="搜索提问人或待办内容..." />
+      <input class="date-input" id="dateFrom" type="date" />
+      <span style="color:#555">~</span>
+      <input class="date-input" id="dateTo" type="date" />
+      <label>
+        <input type="checkbox" id="showArchived" />
+        显示已归档
+      </label>
+      <button id="btnRefresh" style="padding:6px 12px;border:1px solid #333;border-radius:6px;background:#22222e;color:#aaa;cursor:pointer;font-size:12px;">⟳ 刷新</button>
+    </div>
+  </div>
+
+  <div class="list" id="list"></div>
+
+  <script type="module" src="./board.ts"></script>
+</body>
+</html>

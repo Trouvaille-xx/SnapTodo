@@ -22,9 +22,17 @@ describe('DEFAULT_CONFIG', () => {
     expect(DEFAULT_CONFIG.toast.defaultDurationMs).toBe(3000);
   });
 
+  it('screenshot 热键默认为 Ctrl+Shift+A', () => {
+    expect(DEFAULT_CONFIG.screenshot.hotkey).toBe('Ctrl+Shift+A');
+  });
+
+  it('model 配置默认为空', () => {
+    expect(DEFAULT_CONFIG.model).toEqual({ baseUrl: '', model: '', apiKey: '' });
+  });
+
   it('shape 匹配 AppConfig 的所有键', () => {
     expect(Object.keys(DEFAULT_CONFIG).sort()).toEqual(
-      ['hotkey', 'pet', 'position', 'toast', 'version'].sort()
+      ['hotkey', 'model', 'pet', 'position', 'screenshot', 'toast', 'version'].sort()
     );
   });
 });

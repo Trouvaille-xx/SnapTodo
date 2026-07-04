@@ -98,8 +98,8 @@ export function createPetWindow(size: { width: number; height: number }, positio
   win.show();
 
   // 加载 pet 页面
-  if (process.env.NODE_ENV === 'development' || process.env.ELECTRON_RENDERER_URL) {
-    win.loadURL(`http://localhost:5173/src/renderer/pet/pet.html`);
+  if (process.env.ELECTRON_RENDERER_URL) {
+    win.loadURL(`${process.env.ELECTRON_RENDERER_URL}/src/renderer/pet/pet.html`);
   } else {
     win.loadFile(join(__dirname, '../renderer/pet/pet.html'));
   }
@@ -143,8 +143,8 @@ export function createToastWindow(
   setLayerFloating(win);
 
   // 加载 toast 页面
-  if (process.env.NODE_ENV === 'development' || process.env.ELECTRON_RENDERER_URL) {
-    win.loadURL(`http://localhost:5173/src/renderer/toast/toast.html`);
+  if (process.env.ELECTRON_RENDERER_URL) {
+    win.loadURL(`${process.env.ELECTRON_RENDERER_URL}/src/renderer/toast/toast.html`);
   } else {
     win.loadFile(join(__dirname, '../renderer/toast/toast.html'));
   }
@@ -154,5 +154,111 @@ export function createToastWindow(
     win.webContents.send('toast:init', { message, dismissMs: durationMs, anchor: anchorBounds });
   });
 
+  return win;
+}
+
+// ─── 截图黑罩窗口 ─────────────────────────────────
+export function createOverlayWindow(
+  bounds: { x: number; y: number; width: number; height: number },
+  _scaleFactor: number,
+): BrowserWindow {
+  const win = new BrowserWindow({
+    x: bounds.x,
+    y: bounds.y,
+    width: bounds.width,
+    height: bounds.height,
+    transparent: false,
+    frame: false,
+    resizable: false,
+    movable: false,
+    minimizable: false,
+    maximizable: false,
+    skipTaskbar: true,
+    focusable: true,
+    hasShadow: false,
+    show: false,
+    webPreferences: {
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      preload: join(__dirname, '../preload/preload.js'),
+    },
+  });
+
+  win.setAlwaysOnTop(true, 'screen-saver');
+  win.setVisibleOnAllWorkspaces(true);
+
+  if (process.env.ELECTRON_RENDERER_URL) {
+    win.loadURL(`${process.env.ELECTRON_RENDERER_URL}/src/renderer/overlay/overlay.html`);
+  } else {
+    win.loadFile(join(__dirname, '../renderer/overlay/overlay.html'));
+  }
+
+  return win;
+}
+
+// ─── 设置窗口 ─────────────────────────────────────
+export function createSettingsWindow(): BrowserWindow {
+  const win = new BrowserWindow({
+    width: 520,
+    height: 500,
+    transparent: false,
+    frame: true,
+    resizable: false,
+    minimizable: false,
+    maximizable: false,
+    skipTaskbar: true,
+    show: false,
+    webPreferences: {
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      preload: join(__dirname, '../preload/preload.js'),
+    },
+  });
+
+  win.setAlwaysOnTop(true, 'floating');
+  win.center();
+
+  if (process.env.ELECTRON_RENDERER_URL) {
+    win.loadURL(`${process.env.ELECTRON_RENDERER_URL}/src/renderer/settings/settings.html`);
+  } else {
+    win.loadFile(join(__dirname, '../renderer/settings/settings.html'));
+  }
+
+  win.once('ready-to-show', () => win.show());
+  return win;
+}
+
+// ─── 看板窗口 ─────────────────────────────────────
+export function createBoardWindow(): BrowserWindow {
+  const win = new BrowserWindow({
+    width: 680,
+    height: 560,
+    transparent: false,
+    frame: true,
+    resizable: true,
+    minimizable: true,
+    maximizable: false,
+    skipTaskbar: true,
+    show: false,
+    webPreferences: {
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      preload: join(__dirname, '../preload/preload.js'),
+    },
+  });
+
+  win.setAlwaysOnTop(true, 'floating');
+  win.center();
+
+  if (process.env.ELECTRON_RENDERER_URL) {
+    win.loadURL(`${process.env.ELECTRON_RENDERER_URL}/src/renderer/board/board.html`);
+  } else {
+    win.loadFile(join(__dirname, '../renderer/board/board.html'));
+  }
+
+  win.once('ready-to-show', () => win.show());
   return win;
 }

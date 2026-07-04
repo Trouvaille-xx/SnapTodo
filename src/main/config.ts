@@ -2,6 +2,7 @@ import { app } from 'electron';
 import { readFile, writeFile, mkdir } from 'fs/promises';
 import { existsSync, unlinkSync, copyFileSync, renameSync } from 'fs';
 import { join } from 'path';
+import type { ModelConfig } from '../shared/types';
 
 export interface AppConfig {
   version: 1;
@@ -9,6 +10,8 @@ export interface AppConfig {
   hotkey: string;
   pet: { size: { width: number; height: number } };
   toast: { defaultDurationMs: number };
+  screenshot: { hotkey: string };
+  model: ModelConfig;
 }
 
 export const DEFAULT_CONFIG: AppConfig = {
@@ -17,6 +20,8 @@ export const DEFAULT_CONFIG: AppConfig = {
   hotkey: 'F1',
   pet: { size: { width: 64, height: 64 } },
   toast: { defaultDurationMs: 3000 },
+  screenshot: { hotkey: 'Ctrl+Shift+A' },
+  model: { baseUrl: '', model: '', apiKey: '' },
 };
 
 function isValidConfig(obj: unknown): obj is Partial<AppConfig> {
@@ -51,6 +56,18 @@ function mergeWithDefaults(parsed: unknown): AppConfig {
     if (typeof toast.defaultDurationMs === 'number') {
       out.toast.defaultDurationMs = toast.defaultDurationMs;
     }
+  }
+
+  if (typeof parsed.screenshot === 'object' && parsed.screenshot !== null) {
+    const sc = parsed.screenshot as Record<string, unknown>;
+    if (typeof sc.hotkey === 'string') out.screenshot.hotkey = sc.hotkey;
+  }
+
+  if (typeof parsed.model === 'object' && parsed.model !== null) {
+    const m = parsed.model as Record<string, unknown>;
+    if (typeof m.baseUrl === 'string') out.model.baseUrl = m.baseUrl;
+    if (typeof m.model === 'string') out.model.model = m.model;
+    if (typeof m.apiKey === 'string') out.model.apiKey = m.apiKey;
   }
 
   return out;
