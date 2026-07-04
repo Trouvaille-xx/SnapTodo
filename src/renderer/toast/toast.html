@@ -41,6 +41,21 @@
 </head>
 <body>
   <div class="toast" id="toast"></div>
-  <script type="module" src="./toast.ts"></script>
+  <script>
+    (function() {
+      var toastEl = document.getElementById('toast');
+      if (window.toastApi) {
+        window.toastApi.getInit().then(function(init) {
+          toastEl.textContent = init.message;
+          setTimeout(function() {
+            toastEl.classList.add('toast-out');
+            toastEl.addEventListener('animationend', function() {
+              window.close();
+            }, { once: true });
+          }, init.dismissMs);
+        });
+      }
+    })();
+  </script>
 </body>
 </html>

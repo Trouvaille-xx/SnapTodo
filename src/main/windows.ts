@@ -166,12 +166,8 @@ export function createToastWindow(
 
   setLayerFloating(win);
 
-  // 加载 toast 页面（需要 Vite dev server 处理 .ts module）
-  if (process.env.ELECTRON_RENDERER_URL) {
-    win.loadURL(`${process.env.ELECTRON_RENDERER_URL}/src/renderer/toast/toast.html`);
-  } else {
-    win.loadFile(pageHtml('toast'));
-  }
+  // 加载 toast 页面
+  win.loadFile(pageHtml('toast'));
 
   win.once('ready-to-show', () => {
     win.show();
@@ -212,11 +208,7 @@ export function createOverlayWindow(
   win.setAlwaysOnTop(true, 'screen-saver');
   win.setVisibleOnAllWorkspaces(true);
 
-  if (process.env.ELECTRON_RENDERER_URL) {
-    win.loadURL(`${process.env.ELECTRON_RENDERER_URL}/src/renderer/overlay/overlay.html`);
-  } else {
-    win.loadFile(pageHtml('overlay'));
-  }
+  win.loadFile(pageHtml('overlay'));
 
   return win;
 }
@@ -244,11 +236,7 @@ export function createSettingsWindow(): BrowserWindow {
   win.setAlwaysOnTop(true, 'floating');
   win.center();
 
-  if (process.env.ELECTRON_RENDERER_URL) {
-    win.loadURL(`${process.env.ELECTRON_RENDERER_URL}/src/renderer/settings/settings.html`);
-  } else {
-    win.loadFile(pageHtml('settings'));
-  }
+  win.loadFile(pageHtml('settings'));
 
   win.once('ready-to-show', () => win.show());
   return win;
@@ -277,11 +265,7 @@ export function createBoardWindow(): BrowserWindow {
   win.setAlwaysOnTop(true, 'floating');
   win.center();
 
-  if (process.env.ELECTRON_RENDERER_URL) {
-    win.loadURL(`${process.env.ELECTRON_RENDERER_URL}/src/renderer/board/board.html`);
-  } else {
-    win.loadFile(pageHtml('board'));
-  }
+  win.loadFile(pageHtml('board'));
 
   win.once('ready-to-show', () => win.show());
   return win;

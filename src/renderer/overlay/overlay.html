@@ -103,6 +103,103 @@
     </div>
     <div id="hint">拖拽选择截图区域 · Enter 确认 · Esc 取消</div>
   </div>
-  <script type="module" src="./overlay.ts"></script>
+  <script>
+    (function() {
+      if (!window.overlayApi) return;
+
+      var screenshotImg = document.getElementById('screenshot');
+      var selectionEl = document.getElementById('selection');
+      var toolbar = document.getElementById('toolbar');
+      var btnConfirm = document.getElementById('btnConfirm');
+      var btnCancel = document.getElementById('btnCancel');
+
+      var isSelecting = false;
+      var hasSelection = false;
+      var startX = 0, startY = 0, currentX = 0, currentY = 0;
+      var scaleFactor = 1;
+
+      function getRect() {
+        return {
+          x: Math.min(startX, currentX),
+          y: Math.min(startY, currentY),
+          w: Math.abs(currentX - startX),
+          h: Math.abs(currentY - startY)
+        };
+      }
+
+      function updateSel() {
+        var r = getRect();
+        selectionEl.style.left = r.x + 'px';
+        selectionEl.style.top = r.y + 'px';
+        selectionEl.style.width = r.w + 'px';
+        selectionEl.style.height = r.h + 'px';
+      }
+
+      function showToolbar() {
+        var r = getRect();
+        toolbar.style.left = Math.max(8, r.x + (r.w - 80) / 2) + 'px';
+        toolbar.style.top = (r.y + r.h + 12) + 'px';
+        toolbar.classList.add('visible');
+      }
+
+      function doConfirm() {
+        if (!hasSelection) return;
+        var r = getRect();
+        var canvas = document.createElement('canvas');
+        canvas.width = Math.floor(r.w * scaleFactor);
+        canvas.height = Math.floor(r.h * scaleFactor);
+        var ctx = canvas.getContext('2d');
+        ctx.drawImage(screenshotImg, r.x * scaleFactor, r.y * scaleFactor, r.w * scaleFactor, r.h * scaleFactor, 0, 0, canvas.width, canvas.height);
+        window.overlayApi.confirmSelection(canvas.toDataURL('image/png'));
+      }
+
+      document.addEventListener('mousedown', function(e) {
+        if (toolbar.classList.contains('visible')) {
+          var rect = toolbar.getBoundingClientRect();
+          if (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) return;
+        }
+        isSelecting = true;
+        hasSelection = false;
+        toolbar.classList.remove('visible');
+        startX = currentX = e.clientX;
+        startY = currentY = e.clientY;
+        selectionEl.classList.add('active');
+        updateSel();
+      });
+
+      document.addEventListener('mousemove', function(e) {
+        if (!isSelecting) return;
+        currentX = e.clientX;
+        currentY = e.clientY;
+        updateSel();
+      });
+
+      document.addEventListener('mouseup', function() {
+        if (!isSelecting) return;
+        isSelecting = false;
+        var r = getRect();
+        if (r.w < 5 || r.h < 5) {
+          selectionEl.classList.remove('active');
+          return;
+        }
+        hasSelection = true;
+        showToolbar();
+      });
+
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') window.overlayApi.cancelSelection();
+        if (e.key === 'Enter' && hasSelection) doConfirm();
+      });
+
+      btnConfirm.addEventListener('click', doConfirm);
+      btnCancel.addEventListener('click', function() { window.overlayApi.cancelSelection(); });
+
+      // 等待主进程传截图数据
+      window.overlayApi.onScreenshotReady(function(data) {
+        scaleFactor = data.scaleFactor;
+        screenshotImg.src = data.dataUrl;
+      });
+    })();
+  </script>
 </body>
 </html>

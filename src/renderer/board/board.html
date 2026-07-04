@@ -1,145 +1,38 @@
 <!doctype html>
-<html lang="zh-CN">
+<html>
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>看板</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
-      background: #1a1a24;
-      color: #e0e0e0;
+      background: #1a1a24; color: #e0e0e0;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      font-size: 14px;
-      min-height: 100vh;
+      font-size: 14px; min-height: 100vh;
     }
-
-    /* ── 头部 ───────────────────────────── */
-    .header {
-      padding: 20px 24px 0;
-    }
-    .header h1 {
-      font-size: 20px;
-      font-weight: 600;
-      color: #fff;
-      margin-bottom: 16px;
-    }
-    .filters {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-    }
-    .filters input,
-    .filters select {
-      padding: 6px 10px;
-      border: 1px solid #333;
-      border-radius: 6px;
-      background: #22222e;
-      color: #e0e0e0;
-      font-size: 13px;
-      outline: none;
-    }
-    .filters input:focus {
-      border-color: #4A90E2;
-    }
+    .header { padding: 20px 24px 0; }
+    .header h1 { font-size: 20px; font-weight: 600; color: #fff; margin-bottom: 16px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .filters input { padding: 6px 10px; border: 1px solid #333; border-radius: 6px; background: #22222e; color: #e0e0e0; font-size: 13px; outline: none; }
+    .filters input:focus { border-color: #4A90E2; }
     .filters input::placeholder { color: #555; }
-    .filters label {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 13px;
-      color: #aaa;
-      cursor: pointer;
-    }
-    .filters label input[type="checkbox"] {
-      accent-color: #4A90E2;
-    }
-    .search-input {
-      flex: 1;
-      min-width: 160px;
-    }
-    .date-input {
-      width: 130px;
-    }
-
-    /* ── 列表 ───────────────────────────── */
-    .list {
-      padding: 16px 24px 24px;
-    }
-    .empty {
-      text-align: center;
-      color: #555;
-      padding: 60px 0;
-      font-size: 15px;
-    }
-    .card {
-      background: #22222e;
-      border: 1px solid #2a2a38;
-      border-radius: 10px;
-      padding: 16px;
-      margin-bottom: 12px;
-      transition: border-color 0.15s;
-    }
-    .card:hover {
-      border-color: #3a3a4a;
-    }
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 10px;
-    }
-    .card-meta {
-      font-size: 12px;
-      color: #888;
-    }
-    .card-meta .asker {
-      color: #4A90E2;
-      font-weight: 500;
-    }
-    .card-actions {
-      display: flex;
-      gap: 6px;
-    }
-    .card-actions button {
-      padding: 3px 10px;
-      border: 1px solid #333;
-      border-radius: 4px;
-      background: transparent;
-      color: #aaa;
-      font-size: 11px;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .card-actions button:hover {
-      border-color: #4A90E2;
-      color: #4A90E2;
-    }
-    .card-actions .btn-archived {
-      border-color: #555;
-      color: #666;
-    }
-    .todo-list {
-      list-style: none;
-    }
-    .todo-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      padding: 4px 0;
-      font-size: 13px;
-      line-height: 1.5;
-      color: #d0d0d0;
-    }
-    .todo-item::before {
-      content: '□';
-      color: #4A90E2;
-      flex-shrink: 0;
-    }
-    .card.archived {
-      opacity: 0.5;
-    }
+    .filters label { display: flex; align-items: center; gap: 4px; font-size: 13px; color: #aaa; cursor: pointer; }
+    .search-input { flex: 1; min-width: 160px; }
+    .date-input { width: 130px; }
+    .list { padding: 16px 24px 24px; }
+    .empty { text-align: center; color: #555; padding: 60px 0; font-size: 15px; }
+    .card { background: #22222e; border: 1px solid #2a2a38; border-radius: 10px; padding: 16px; margin-bottom: 12px; }
+    .card:hover { border-color: #3a3a4a; }
+    .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+    .card-meta { font-size: 12px; color: #888; }
+    .card-meta .asker { color: #4A90E2; font-weight: 500; }
+    .card-actions { display: flex; gap: 6px; }
+    .card-actions button { padding: 3px 10px; border: 1px solid #333; border-radius: 4px; background: transparent; color: #aaa; font-size: 11px; cursor: pointer; }
+    .card-actions button:hover { border-color: #4A90E2; color: #4A90E2; }
+    .card.archived { opacity: 0.5; }
+    .todo-list { list-style: none; }
+    .todo-item { display: flex; align-items: flex-start; gap: 8px; padding: 4px 0; font-size: 13px; line-height: 1.5; color: #d0d0d0; }
+    .todo-item::before { content: '□'; color: #4A90E2; flex-shrink: 0; }
   </style>
 </head>
 <body>
@@ -150,16 +43,86 @@
       <input class="date-input" id="dateFrom" type="date" />
       <span style="color:#555">~</span>
       <input class="date-input" id="dateTo" type="date" />
-      <label>
-        <input type="checkbox" id="showArchived" />
-        显示已归档
-      </label>
+      <label><input type="checkbox" id="showArchived" /> 显示已归档</label>
       <button id="btnRefresh" style="padding:6px 12px;border:1px solid #333;border-radius:6px;background:#22222e;color:#aaa;cursor:pointer;font-size:12px;">⟳ 刷新</button>
     </div>
   </div>
-
   <div class="list" id="list"></div>
+  <script>
+    (function() {
+      var searchInput = document.getElementById('searchInput');
+      var dateFrom = document.getElementById('dateFrom');
+      var dateTo = document.getElementById('dateTo');
+      var showArchived = document.getElementById('showArchived');
+      var btnRefresh = document.getElementById('btnRefresh');
+      var listEl = document.getElementById('list');
 
-  <script type="module" src="./board.ts"></script>
+      function escHtml(s) {
+        return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function fmtDate(iso) {
+        var d = new Date(iso);
+        var pad = function(n) { return String(n).padStart(2, '0'); };
+        return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+      }
+
+      function render() {
+        if (!window.boardApi) return;
+        var filter = {};
+        var s = searchInput.value.trim();
+        if (s) filter.search = s;
+        if (dateFrom.value) filter.dateFrom = dateFrom.value;
+        if (dateTo.value) filter.dateTo = dateTo.value;
+        if (showArchived.checked) filter.showArchived = true;
+
+        window.boardApi.list(filter).then(function(items) {
+          if (!items || items.length === 0) {
+            listEl.innerHTML = '<div class="empty">暂无待办事项</div>';
+            return;
+          }
+          listEl.innerHTML = items.map(function(item) {
+            return '<div class="card ' + (item.archived ? 'archived' : '') + '">' +
+              '<div class="card-header">' +
+                '<div class="card-meta">📅 ' + fmtDate(item.capturedAt) + ' · 👤 <span class="asker">' + escHtml(item.asker) + '</span></div>' +
+                '<div class="card-actions">' +
+                  (item.archived
+                    ? '<button class="btn-unarchive" data-id="' + item.id + '">📌 取消归档</button>'
+                    : '<button class="btn-archive" data-id="' + item.id + '">📌 归档</button>') +
+                '</div>' +
+              '</div>' +
+              '<ul class="todo-list">' +
+                item.todoItems.map(function(t) { return '<li class="todo-item">' + escHtml(t.description) + '</li>'; }).join('') +
+              '</ul>' +
+            '</div>';
+          }).join('');
+
+          // 绑定按钮事件
+          listEl.querySelectorAll('.btn-archive').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+              window.boardApi.archive(btn.getAttribute('data-id')).then(render);
+            });
+          });
+          listEl.querySelectorAll('.btn-unarchive').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+              window.boardApi.unarchive(btn.getAttribute('data-id')).then(render);
+            });
+          });
+        });
+      }
+
+      var timer;
+      searchInput.addEventListener('input', function() {
+        clearTimeout(timer);
+        timer = setTimeout(render, 300);
+      });
+      dateFrom.addEventListener('change', render);
+      dateTo.addEventListener('change', render);
+      showArchived.addEventListener('change', render);
+      btnRefresh.addEventListener('click', render);
+
+      render();
+    })();
+  </script>
 </body>
 </html>
