@@ -102,3 +102,16 @@ contextBridge.exposeInMainWorld('boardApi', {
     return ipcRenderer.invoke('store:unarchive', id);
   },
 });
+
+// ─── editApi ───────────────────────────────────
+contextBridge.exposeInMainWorld('editApi', {
+  onInit: (cb: (data: { asker: string; todoItems: { description: string }[]; screenshotUrl: string }) => void) => {
+    ipcRenderer.on('edit:init', (_event, data) => cb(data));
+  },
+  save: (data: { asker: string; todoItems: { description: string }[] }) => {
+    ipcRenderer.send('edit:save', data);
+  },
+  cancel: () => {
+    ipcRenderer.send('edit:cancel');
+  },
+});

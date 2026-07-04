@@ -270,3 +270,31 @@ export function createBoardWindow(): BrowserWindow {
   win.once('ready-to-show', () => win.show());
   return win;
 }
+
+// ─── 编辑确认窗口 ─────────────────────────────────
+export function createEditWindow(): BrowserWindow {
+  const win = new BrowserWindow({
+    width: 440,
+    height: 480,
+    transparent: false,
+    frame: true,
+    resizable: false,
+    minimizable: false,
+    maximizable: false,
+    skipTaskbar: true,
+    show: false,
+    webPreferences: {
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      preload: join(__dirname, '../preload/preload.js'),
+    },
+  });
+
+  win.setAlwaysOnTop(true, 'floating');
+  win.center();
+
+  win.loadFile(pageHtml('edit'));
+
+  return win;
+}

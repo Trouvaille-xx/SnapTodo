@@ -4,7 +4,7 @@ import { writeFile, mkdir } from 'fs/promises';
 import { loadConfig } from '../config';
 import type { DataStore } from '../store';
 import { analyzeImage } from '../llm';
-import { createOverlayWindow, createToastWindow } from '../windows';
+import { createOverlayWindow, createToastWindow, createEditWindow } from '../windows';
 import type { CapturedItem } from '../../shared/types';
 
 export interface ScreenshotManager {
@@ -50,56 +50,74 @@ export function createScreenshotManager(
   });
 
   // ── 处理选区确认 ──────────────────────────────────
+  // 暂存待编辑的数据
+  let pendingItem: { id: string; filename: string; captureTime: string } | null = null;
+  let editWindow: BrowserWindow | null = null;
+
   async function handleRegion(croppedBase64: string): Promise<void> {
     try {
-      // 显示宠物
-      if (!petWindow.isDestroyed()) {
-        petWindow.show();
-      }
-
+      if (!petWindow.isDestroyed()) petWindow.show();
       showToast('捕获到信息，正在分析...', 5000);
 
-      // 生成 ID
       const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-
       const cfg = await loadConfig();
       const result = await analyzeImage(croppedBase64, cfg.model);
 
-      // 保存截图到 userData/screenshots/
+      // 保存截图
       const userData = join(app.getPath('userData'), 'screenshots');
       await mkdir(userData, { recursive: true });
-
-      // dataURL 格式: data:image/png;base64,xxxxx
       const base64Data = croppedBase64.includes('base64,')
         ? croppedBase64.split('base64,')[1]
         : croppedBase64;
       const filename = `${id}.png`;
-      const filePath = join(userData, filename);
-      const buffer = Buffer.from(base64Data, 'base64');
-      await writeFile(filePath, buffer);
+      await writeFile(join(userData, filename), Buffer.from(base64Data, 'base64'));
 
-      const item: CapturedItem = {
-        id,
-        capturedAt: new Date().toISOString(),
-        screenshotFile: filename,
-        asker: result.asker,
-        todoItems: result.todoItems,
-        archived: false,
-      };
+      // 暂存，等编辑窗口确认后再落库
+      pendingItem = { id, filename, captureTime: new Date().toISOString() };
 
-      if (result.asker === '未知' && result.todoItems.length === 0) {
-        store.add(item);
-        showToast('分析失败，请确认模型支持图片输入（如 gpt-4o / claude-3.5-sonnet）', 5000);
-      } else {
-        store.add(item);
-        const count = result.todoItems.length;
-        showToast(`已落库，提取到 ${count} 条待办`, 3000);
-      }
+      // 打开编辑确认窗口
+      editWindow = createEditWindow();
+      editWindow.once('ready-to-show', () => {
+        editWindow?.webContents.send('edit:init', {
+          asker: result.asker === '未知' ? '' : result.asker,
+          todoItems: result.todoItems.length ? result.todoItems : [{ description: '' }],
+          screenshotUrl: `fuchuang://screenshots/${filename}`,
+        });
+        editWindow?.show();
+      });
+
+      editWindow.on('closed', () => {
+        editWindow = null;
+        pendingItem = null;
+      });
     } catch (err) {
       console.error('[screenshot] handle region error:', err);
       showToast('分析失败，请检查模型配置', 4000);
     }
   }
+
+  // ── 编辑窗口：保存 ──
+  ipcMain.on('edit:save', (_event, data: { asker: string; todoItems: { description: string }[] }) => {
+    if (!pendingItem) return;
+    const item: CapturedItem = {
+      id: pendingItem.id,
+      capturedAt: pendingItem.captureTime,
+      screenshotFile: pendingItem.filename,
+      asker: data.asker || '未知',
+      todoItems: data.todoItems,
+      archived: false,
+    };
+    store.add(item);
+    showToast(`已保存，提取到 ${item.todoItems.length} 条待办`, 3000);
+    if (editWindow && !editWindow.isDestroyed()) editWindow.close();
+    pendingItem = null;
+  });
+
+  // ── 编辑窗口：取消 ──
+  ipcMain.on('edit:cancel', () => {
+    pendingItem = null;
+    if (editWindow && !editWindow.isDestroyed()) editWindow.close();
+  });
 
   // ── 处理取消 ──────────────────────────────────────
   function handleCancel(): void {

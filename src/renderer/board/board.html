@@ -64,6 +64,16 @@
       padding: 3px 0; font-size: 13px; line-height: 1.6; color: #555;
     }
     .todo-item::before { content: '○'; color: #4A90E2; flex-shrink: 0; }
+    /* 截图缩略图 */
+    .card-body { display: flex; gap: 12px; }
+    .card-thumb { flex-shrink: 0; }
+    .card-thumb img { width: 80px; height: auto; max-height: 80px; border: 1px solid #e0e0e0; border-radius: 4px; cursor: pointer; object-fit: cover; }
+    .card-thumb img:hover { border-color: #4A90E2; }
+    .card-content { flex: 1; min-width: 0; }
+    /* 图片放大遮罩 */
+    .lightbox { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.85); z-index: 100; cursor: pointer; align-items: center; justify-content: center; }
+    .lightbox.active { display: flex; }
+    .lightbox img { max-width: 92vw; max-height: 92vh; box-shadow: 0 4px 24px rgba(0,0,0,0.5); }
 
     /* 设置 */
     .section { margin-bottom: 24px; }
@@ -103,6 +113,9 @@
     </div>
     <div id="list"></div>
   </div>
+
+  <!-- 图片放大 -->
+  <div class="lightbox" id="lightbox"><img id="lightboxImg" alt="截图" /></div>
 
   <!-- 设置 -->
   <div class="panel" id="panel-settings">
@@ -179,6 +192,7 @@
             return;
           }
           listEl.innerHTML = items.map(function(item) {
+            var thumbUrl = 'fuchuang://screenshots/' + item.screenshotFile;
             return '<div class="card' + (item.archived ? ' archived' : '') + '">' +
               '<div class="card-header">' +
                 '<div class="card-meta">' + fmtDate(item.capturedAt) + ' &middot; <span class="asker">' + escHtml(item.asker) + '</span></div>' +
@@ -188,9 +202,14 @@
                     : '<button class="btn-archive" data-id="' + item.id + '">归档</button>') +
                 '</div>' +
               '</div>' +
-              '<ul class="todo-list">' +
-                item.todoItems.map(function(t) { return '<li class="todo-item">' + escHtml(t.description) + '</li>'; }).join('') +
-              '</ul>' +
+              '<div class="card-body">' +
+                '<div class="card-thumb"><img src="' + thumbUrl + '" data-full="' + thumbUrl + '" alt="截图" /></div>' +
+                '<div class="card-content">' +
+                  '<ul class="todo-list">' +
+                    item.todoItems.map(function(t) { return '<li class="todo-item">' + escHtml(t.description) + '</li>'; }).join('') +
+                  '</ul>' +
+                '</div>' +
+              '</div>' +
             '</div>';
           }).join('');
 
@@ -199,6 +218,13 @@
           });
           listEl.querySelectorAll('.btn-unarchive').forEach(function(btn) {
             btn.addEventListener('click', function() { window.boardApi.unarchive(btn.dataset.id).then(renderBoard); });
+          });
+          // 缩略图点击放大
+          listEl.querySelectorAll('.card-thumb img').forEach(function(img) {
+            img.addEventListener('click', function() {
+              document.getElementById('lightboxImg').src = img.dataset.full;
+              document.getElementById('lightbox').classList.add('active');
+            });
           });
         });
       }
@@ -210,6 +236,11 @@
       showArchived.addEventListener('change', renderBoard);
       btnRefresh.addEventListener('click', renderBoard);
       renderBoard();
+
+      // 图片放大遮罩关闭
+      document.getElementById('lightbox').addEventListener('click', function() {
+        this.classList.remove('active');
+      });
 
       // ======== 设置 ========
       var baseUrl = document.getElementById('baseUrl');

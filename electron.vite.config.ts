@@ -32,6 +32,7 @@ export default defineConfig({
           overlay: resolve(__dirname, 'src/renderer/overlay/overlay.html'),
           settings: resolve(__dirname, 'src/renderer/settings/settings.html'),
           board: resolve(__dirname, 'src/renderer/board/board.html'),
+          edit: resolve(__dirname, 'src/renderer/edit/edit.html'),
         },
       },
     },

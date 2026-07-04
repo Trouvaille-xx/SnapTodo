@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>确认待办</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #fff; color: #333;
+      font-family: -apple-system, BlinkMacSystemFont, 'Microsoft YaHei', sans-serif;
+      font-size: 14px; padding: 20px;
+    }
+    h2 { font-size: 16px; font-weight: 600; margin-bottom: 16px; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 13px; color: #666; margin-bottom: 4px; }
+    .field input[type="text"] {
+      width: 100%; padding: 6px 10px; border: 1px solid #d0d0d0; border-radius: 4px;
+      font-size: 13px; outline: none;
+    }
+    .field input:focus { border-color: #4A90E2; }
+    .todo-items { margin-bottom: 14px; }
+    .todo-row { display: flex; gap: 6px; margin-bottom: 6px; align-items: center; }
+    .todo-row input { flex: 1; padding: 4px 8px; border: 1px solid #d0d0d0; border-radius: 4px; font-size: 13px; outline: none; }
+    .todo-row input:focus { border-color: #4A90E2; }
+    .todo-row button {
+      padding: 4px 8px; border: 1px solid #e0e0e0; border-radius: 4px;
+      background: #f5f5f5; color: #999; cursor: pointer; font-size: 12px;
+    }
+    .todo-row button:hover { background: #fee; color: #e55; border-color: #fcc; }
+    #btnAddTodo {
+      padding: 4px 14px; border: 1px dashed #ccc; border-radius: 4px;
+      background: transparent; color: #888; cursor: pointer; font-size: 12px;
+    }
+    #btnAddTodo:hover { border-color: #4A90E2; color: #4A90E2; }
+    .preview { margin-bottom: 16px; }
+    .preview img { max-width: 100%; max-height: 160px; border: 1px solid #e0e0e0; border-radius: 4px; }
+    .actions { display: flex; gap: 10px; margin-top: 20px; }
+    .actions button {
+      padding: 7px 20px; border: none; border-radius: 4px; font-size: 14px; cursor: pointer;
+    }
+    #btnSave { background: #4A90E2; color: #fff; }
+    #btnSave:hover { background: #5a9ff2; }
+    #btnCancel { background: #f5f5f5; color: #666; border: 1px solid #d0d0d0; }
+    #btnCancel:hover { background: #eee; }
+  </style>
+</head>
+<body>
+  <h2>确认待办事项</h2>
+  <div class="preview" id="preview"><img id="screenshotImg" alt="截图预览" /></div>
+  <div class="field">
+    <label for="asker">提问人</label>
+    <input id="asker" type="text" placeholder="提问人名称" />
+  </div>
+  <div>
+    <label style="font-size:13px;color:#666;display:block;margin-bottom:4px;">待办事项</label>
+    <div class="todo-items" id="todoList"></div>
+    <button id="btnAddTodo">+ 添加待办</button>
+  </div>
+  <div class="actions">
+    <button id="btnSave">保存</button>
+    <button id="btnCancel">取消</button>
+  </div>
+  <script>
+    (function() {
+      var asker = document.getElementById('asker');
+      var todoList = document.getElementById('todoList');
+      var screenshotImg = document.getElementById('screenshotImg');
+      var btnAddTodo = document.getElementById('btnAddTodo');
+      var btnSave = document.getElementById('btnSave');
+      var btnCancel = document.getElementById('btnCancel');
+
+      // 接收初始数据
+      window.editApi.onInit(function(data) {
+        asker.value = data.asker || '';
+        if (data.screenshotUrl) screenshotImg.src = data.screenshotUrl;
+        var items = data.todoItems && data.todoItems.length ? data.todoItems : [{ description: '' }];
+        items.forEach(function(item) { addTodoRow(item.description); });
+      });
+
+      function addTodoRow(val) {
+        var row = document.createElement('div');
+        row.className = 'todo-row';
+        var input = document.createElement('input');
+        input.type = 'text';
+        input.value = val || '';
+        input.placeholder = '待办事项描述';
+        var btn = document.createElement('button');
+        btn.textContent = 'x';
+        btn.addEventListener('click', function() { row.remove(); });
+        row.appendChild(input);
+        row.appendChild(btn);
+        todoList.appendChild(row);
+      }
+
+      btnAddTodo.addEventListener('click', function() { addTodoRow(''); });
+
+      btnSave.addEventListener('click', function() {
+        var todos = [];
+        todoList.querySelectorAll('input').forEach(function(input) {
+          var v = input.value.trim();
+          if (v) todos.push({ description: v });
+        });
+        window.editApi.save({
+          asker: asker.value.trim() || '未知',
+          todoItems: todos,
+        });
+      });
+
+      btnCancel.addEventListener('click', function() {
+        window.editApi.cancel();
+      });
+    })();
+  </script>
+</body>
+</html>

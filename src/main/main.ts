@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain } from 'electron';
+import { app, BrowserWindow, ipcMain, protocol, net } from 'electron';
 import { loadConfig, flush } from './config';
 import { registerHotkey, unregisterAllHotkeys } from './hotkey';
 import { registerIpc, flushPending, registerSettingsIpc, registerStoreIpc } from './ipc';
@@ -6,6 +6,7 @@ import { resolvePosition, createPetWindow, createToastWindow } from './windows';
 import { createDataStore } from './store';
 import { createScreenshotManager } from './screenshot';
 import { createTray } from './tray';
+import { join } from 'path';
 
 let mainWindow: BrowserWindow | null = null;
 let isQuitting = false;
@@ -20,6 +21,14 @@ app.whenReady().then(async () => {
   }
 
   app.on('second-instance', () => {});
+
+  // 注册自定义协议，用于在 renderer 中加载截图文件
+  protocol.handle('fuchuang', (request) => {
+    // 将 fuchuang://screenshots/xxx.png 映射到本地文件
+    const url = request.url.replace('fuchuang://screenshots/', '');
+    const filePath = join(app.getPath('userData'), 'screenshots', url);
+    return net.fetch('file:///' + filePath);
+  });
 
   const cfg = await loadConfig();
   const position = resolvePosition(cfg);
