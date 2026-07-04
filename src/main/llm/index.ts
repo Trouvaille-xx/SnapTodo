@@ -22,20 +22,33 @@ const SYSTEM_PROMPT = `你是一个任务提取助手。分析用户的聊天截
 如果有多条待办，全部列在 todoItems 中。`;
 
 /**
- * 从 LLM 响应文本中提取 JSON（处理 markdown 代码块包裹等情况）
+ * 从 LLM 响应文本中提取 JSON
+ * 处理推理模型的 <think> 标签、markdown 代码块包裹等情况
  */
 function extractJson(text: string): Record<string, unknown> | null {
-  // 尝试匹配 ```json ... ``` 代码块
-  const blockMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
-  const jsonStr = blockMatch ? blockMatch[1].trim() : text.trim();
+  // 1. 去掉推理模型的 <think>...</think> 块（MiniMax M3 / DeepSeek-R1）
+  let cleaned = text.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+
+  // 2. 尝试匹配 ```json ... ``` 代码块
+  const blockMatch = cleaned.match(/```(?:json)?\s*([\s\S]*?)```/);
+  if (blockMatch) {
+    cleaned = blockMatch[1].trim();
+  }
+
+  // 3. 如果清理后的文本不含 { ，尝试从原文中找 JSON
+  if (!cleaned.includes('{')) {
+    // 直接找第一个 { 到最后一个 } 之间的内容
+    const objMatch = text.match(/\{[\s\S]*\}/);
+    if (objMatch) cleaned = objMatch[0];
+  }
 
   try {
-    const parsed = JSON.parse(jsonStr);
+    const parsed = JSON.parse(cleaned);
     if (typeof parsed === 'object' && parsed !== null) {
       return parsed as Record<string, unknown>;
     }
   } catch {
-    // 忽略解析错误
+    console.error('[llm] JSON 解析失败，原文:', cleaned.slice(0, 300));
   }
   return null;
 }
@@ -91,7 +104,7 @@ export async function analyzeImage(
             ],
           },
         ],
-        max_tokens: 1024,
+        max_tokens: 2048,
       }),
     });
 
@@ -113,7 +126,7 @@ export async function analyzeImage(
       return { asker: '未知', todoItems: [] };
     }
 
-    console.log('[llm] 模型返回内容: %s', content.slice(0, 200));
+    console.log('[llm] 模型返回内容 (完整):', content);
     const parsed = extractJson(content);
     if (!parsed) {
       console.error('[llm] failed to parse JSON from response:', content);
