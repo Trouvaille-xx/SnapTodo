@@ -9,35 +9,35 @@
     html, body {
       width: 100%; height: 100%;
       overflow: hidden;
-      background: transparent;
+      background: #1a1a24;
       -webkit-app-region: no-drag;
       user-select: none;
     }
     .pet {
       width: 64px; height: 64px;
-      pointer-events: none;         /* 父容器透传点击 */
       display: flex;
       align-items: center;
       justify-content: center;
+      pointer-events: none;
     }
     .pet-stage {
-      width: 32px; height: 32px;
+      width: 56px; height: 56px;
       border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #6ab7ff, #4A90E2);
-      -webkit-app-region: no-drag;   /* 不禁用 JS 事件 */
+      background: radial-gradient(circle at 30% 30%, #8ec5ff 0%, #4A90E2 60%, #2A6FC0 100%);
+      border: 2px solid #fff;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4), inset 0 -2px 4px rgba(0,0,0,0.2);
       pointer-events: auto;
       cursor: grab;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
       transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
     .pet-stage:active {
       cursor: grabbing;
       transform: scale(0.95);
-      box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.5), inset 0 -2px 4px rgba(0,0,0,0.2);
     }
     .pet-stage.pressed {
       transform: scale(0.95);
-      box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.5), inset 0 -2px 4px rgba(0,0,0,0.2);
     }
   </style>
 </head>
