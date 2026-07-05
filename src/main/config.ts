@@ -12,6 +12,7 @@ export interface AppConfig {
   toast: { defaultDurationMs: number };
   screenshot: { hotkey: string };
   model: ModelConfig;
+  wechatBot: { enabled: boolean; webhookUrl: string };
 }
 
 export const DEFAULT_CONFIG: AppConfig = {
@@ -22,6 +23,7 @@ export const DEFAULT_CONFIG: AppConfig = {
   toast: { defaultDurationMs: 3000 },
   screenshot: { hotkey: 'Ctrl+Shift+A' },
   model: { baseUrl: '', model: '', apiKey: '' },
+  wechatBot: { enabled: false, webhookUrl: '' },
 };
 
 function isValidConfig(obj: unknown): obj is Partial<AppConfig> {
@@ -68,6 +70,12 @@ function mergeWithDefaults(parsed: unknown): AppConfig {
     if (typeof m.baseUrl === 'string') out.model.baseUrl = m.baseUrl;
     if (typeof m.model === 'string') out.model.model = m.model;
     if (typeof m.apiKey === 'string') out.model.apiKey = m.apiKey;
+  }
+
+  if (typeof parsed.wechatBot === 'object' && parsed.wechatBot !== null) {
+    const w = parsed.wechatBot as Record<string, unknown>;
+    if (typeof w.enabled === 'boolean') out.wechatBot.enabled = w.enabled;
+    if (typeof w.webhookUrl === 'string') out.wechatBot.webhookUrl = w.webhookUrl;
   }
 
   return out;

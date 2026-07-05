@@ -27,6 +27,7 @@
     /* 内容区 */
     .panel { display: none; padding: 24px; }
     .panel.active { display: block; }
+    #panel-settings { padding: 0; }
 
     /* 看板筛选栏 */
     .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 20px; }
@@ -45,54 +46,110 @@
     /* 卡片列表 */
     .empty { text-align: center; color: #bbb; padding: 60px 0; font-size: 15px; }
     .card {
-      border: 1px solid #e8e8e8; border-radius: 8px; padding: 16px;
+      border: 1px solid #e8e8e8; border-radius: 8px;
       margin-bottom: 12px; background: #fafafa;
+      overflow: hidden;
     }
     .card:hover { border-color: #d0d0d0; }
-    .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+    .card.archived { opacity: 0.4; }
+
+    /* 卡片头部：时间 / 提问人 / 操作 */
+    .card-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 14px; border-bottom: 1px solid #f0f0f0;
+      background: #fff;
+    }
     .card-meta { font-size: 12px; color: #999; }
-    .card-meta .asker { color: #4A90E2; font-weight: 500; }
+    .card-meta .asker { color: #4A90E2; font-weight: 500; margin-left: 6px; }
     .card-actions button {
       padding: 3px 10px; border: 1px solid #d0d0d0; border-radius: 4px;
       background: #fff; color: #888; font-size: 11px; cursor: pointer;
     }
     .card-actions button:hover { border-color: #4A90E2; color: #4A90E2; }
-    .card.archived { opacity: 0.4; }
+
+    /* 卡片主体：两列布局 — 左侧截图，右侧待办列表 */
+    .card-body {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      gap: 14px;
+      padding: 14px;
+    }
+
+    /* 第一列：截图 */
+    .card-thumb { width: 140px; }
+    .card-thumb img {
+      width: 140px; height: 100px; border: 1px solid #e0e0e0;
+      border-radius: 4px; cursor: pointer; object-fit: cover;
+    }
+    .card-thumb img:hover { border-color: #4A90E2; }
+
+    /* 第二列：待办列表 */
     .todo-list { list-style: none; }
     .todo-item {
       display: flex; align-items: flex-start; gap: 8px;
-      padding: 3px 0; font-size: 13px; line-height: 1.6; color: #555;
+      padding: 4px 0; font-size: 13px; line-height: 1.6;
+      color: #333;
     }
-    .todo-item::before { content: '○'; color: #4A90E2; flex-shrink: 0; }
-    /* 截图缩略图 */
-    .card-body { display: flex; gap: 12px; }
-    .card-thumb { flex-shrink: 0; }
-    .card-thumb img { width: 80px; height: auto; max-height: 80px; border: 1px solid #e0e0e0; border-radius: 4px; cursor: pointer; object-fit: cover; }
-    .card-thumb img:hover { border-color: #4A90E2; }
-    .card-content { flex: 1; min-width: 0; }
+    .todo-item input[type="checkbox"] {
+      margin: 4px 0 0; cursor: pointer;
+      accent-color: #4A90E2;
+      flex-shrink: 0;
+    }
+    .todo-item .todo-text { flex: 1; min-width: 0; word-break: break-word; }
+    /* 完成态：删除线 + 灰色 */
+    .todo-item.done .todo-text { text-decoration: line-through; color: #999; }
+    .todo-item.done input[type="checkbox"] { accent-color: #aaa; }
+
     /* 图片放大遮罩 */
     .lightbox { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.85); z-index: 100; cursor: pointer; align-items: center; justify-content: center; }
     .lightbox.active { display: flex; }
     .lightbox img { max-width: 92vw; max-height: 92vh; box-shadow: 0 4px 24px rgba(0,0,0,0.5); }
 
-    /* 设置 */
-    .section { margin-bottom: 24px; }
-    .section-title { font-size: 13px; font-weight: 600; color: #999; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
-    .field { margin-bottom: 14px; }
+    /* 设置 — 左侧菜单 + 右侧内容布局 */
+    .settings-layout { display: flex; gap: 0; flex: 1; min-height: 0; }
+    .settings-menu {
+      width: 140px; flex-shrink: 0;
+      border-right: 1px solid #e8e8e8;
+      padding: 12px 0;
+    }
+    .menu-item {
+      padding: 10px 16px; cursor: pointer;
+      font-size: 14px; color: #666; user-select: none;
+    }
+    .menu-item:hover { color: #333; background: #f5f5f5; }
+    .menu-item.active { color: #4A90E2; font-weight: 500; background: #eef4fa; }
+    .settings-content { flex: 1; padding: 0 20px; min-width: 0; }
+    .settings-section { display: none; }
+    .settings-section.active { display: block; }
+    .settings-section h3 { font-size: 15px; font-weight: 600; color: #333; margin-bottom: 16px; }
+    .field { margin-bottom: 16px; }
     .field label { display: block; font-size: 13px; color: #666; margin-bottom: 4px; }
-    .field input {
-      width: 100%; max-width: 400px; padding: 8px 12px;
+    .field input, .field select {
+      width: 100%; max-width: 360px; padding: 7px 10px;
       border: 1px solid #d0d0d0; border-radius: 6px;
       font-size: 13px; outline: none; background: #fff; color: #333;
     }
-    .field input:focus { border-color: #4A90E2; }
+    .field input:focus, .field select:focus { border-color: #4A90E2; }
     .field input::placeholder { color: #bbb; }
+    .field-hint { font-size: 12px; color: #aaa; margin-top: 4px; }
+    .field-checkbox { display: flex; align-items: center; gap: 6px; }
+    .field-checkbox input { width: auto; }
+    .field-checkbox label { font-size: 13px; color: #666; cursor: pointer; }
+    .settings-footer {
+      border-top: 1px solid #e8e8e8; padding-top: 16px; margin-top: 20px;
+      display: flex; align-items: center; gap: 12px;
+    }
     #btnSave {
-      padding: 8px 24px; border: none; border-radius: 6px;
+      padding: 7px 22px; border: none; border-radius: 6px;
       background: #4A90E2; color: #fff; font-size: 14px; cursor: pointer;
     }
     #btnSave:hover { background: #5a9ff2; }
-    #status { display: inline-block; margin-left: 12px; font-size: 13px; color: #4caf50; }
+    #status { font-size: 13px; color: #4caf50; }
+    #btnTestWechat {
+      padding: 6px 14px; border: 1px solid #d0d0d0; border-radius: 6px;
+      background: #fff; color: #666; font-size: 12px; cursor: pointer;
+    }
+    #btnTestWechat:hover { border-color: #4A90E2; color: #4A90E2; }
   </style>
 </head>
 <body>
@@ -117,31 +174,61 @@
   <!-- 图片放大 -->
   <div class="lightbox" id="lightbox"><img id="lightboxImg" alt="截图" /></div>
 
-  <!-- 设置 -->
+  <!-- 设置 — 左侧菜单 + 右侧内容 -->
   <div class="panel" id="panel-settings">
-    <div class="section">
-      <div class="section-title">模型配置</div>
-      <div class="field">
-        <label for="baseUrl">Base URL</label>
-        <input id="baseUrl" type="text" placeholder="https://api.openai.com/v1" />
-      </div>
-      <div class="field">
-        <label for="model">Model</label>
-        <input id="model" type="text" placeholder="gpt-4o" />
-      </div>
-      <div class="field">
-        <label for="apiKey">API Key</label>
-        <input id="apiKey" type="password" placeholder="sk-..." />
-      </div>
+    <div class="settings-layout">
+      <aside class="settings-menu">
+        <div class="menu-item active" data-section="ai">AI 设置</div>
+        <div class="menu-item" data-section="hotkey">快捷键设置</div>
+        <div class="menu-item" data-section="wechat">企业微信配置</div>
+      </aside>
+      <main class="settings-content">
+        <!-- AI 设置 -->
+        <section class="settings-section active" id="section-ai">
+          <h3>AI 设置</h3>
+          <div class="field">
+            <label for="aiBaseUrl">Base URL</label>
+            <input id="aiBaseUrl" type="text" placeholder="https://api.openai.com/v1" />
+          </div>
+          <div class="field">
+            <label for="aiModel">Model</label>
+            <input id="aiModel" type="text" placeholder="gpt-4o" />
+          </div>
+          <div class="field">
+            <label for="aiApiKey">API Key</label>
+            <input id="aiApiKey" type="password" placeholder="sk-..." />
+          </div>
+        </section>
+        <!-- 快捷键设置 -->
+        <section class="settings-section" id="section-hotkey">
+          <h3>快捷键设置</h3>
+          <div class="field">
+            <label for="hotkeyInput">截图快捷键</label>
+            <input id="hotkeyInput" type="text" placeholder="Ctrl+Shift+A" />
+            <div class="field-hint">输入你想要的快捷键组合，例如 Ctrl+Shift+A</div>
+          </div>
+        </section>
+        <!-- 企业微信配置 -->
+        <section class="settings-section" id="section-wechat">
+          <h3>企业微信配置</h3>
+          <div class="field">
+            <label for="wechatWebhook">Webhook URL</label>
+            <input id="wechatWebhook" type="text" placeholder="https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=..." />
+            <div class="field-hint">在企业微信群中添加群机器人后获取 Webhook 地址</div>
+          </div>
+          <div class="field">
+            <div class="field-checkbox">
+              <input id="wechatEnabled" type="checkbox" />
+              <label for="wechatEnabled">同步待办到企业微信</label>
+            </div>
+          </div>
+          <div class="field">
+            <button id="btnTestWechat">发送测试消息</button>
+          </div>
+        </section>
+      </main>
     </div>
-    <div class="section">
-      <div class="section-title">快捷键</div>
-      <div class="field">
-        <label for="hotkey">截图快捷键</label>
-        <input id="hotkey" type="text" placeholder="Ctrl+Shift+A" readonly style="background:#f5f5f5;" />
-      </div>
-    </div>
-    <div style="margin-top:24px;">
+    <div class="settings-footer">
       <button id="btnSave">保存</button>
       <span id="status"></span>
     </div>
@@ -193,22 +280,26 @@
           }
           listEl.innerHTML = items.map(function(item) {
             var thumbUrl = 'fuchuang://screenshots/' + item.screenshotFile;
+            var todosHtml = item.todoItems.map(function(t, idx) {
+              var done = t.done ? ' done' : '';
+              var checked = t.done ? ' checked' : '';
+              return '<li class="todo-item' + done + '" data-id="' + escHtml(item.id) + '" data-idx="' + idx + '">' +
+                '<input type="checkbox"' + checked + ' />' +
+                '<span class="todo-text">' + escHtml(t.description) + '</span>' +
+              '</li>';
+            }).join('');
             return '<div class="card' + (item.archived ? ' archived' : '') + '">' +
               '<div class="card-header">' +
-                '<div class="card-meta">' + fmtDate(item.capturedAt) + ' &middot; <span class="asker">' + escHtml(item.asker) + '</span></div>' +
+                '<div class="card-meta">' + fmtDate(item.capturedAt) + '<span class="asker">' + escHtml(item.asker) + '</span></div>' +
                 '<div class="card-actions">' +
                   (item.archived
-                    ? '<button class="btn-unarchive" data-id="' + item.id + '">取消归档</button>'
-                    : '<button class="btn-archive" data-id="' + item.id + '">归档</button>') +
+                    ? '<button class="btn-unarchive" data-id="' + escHtml(item.id) + '">取消归档</button>'
+                    : '<button class="btn-archive" data-id="' + escHtml(item.id) + '">归档</button>') +
                 '</div>' +
               '</div>' +
               '<div class="card-body">' +
                 '<div class="card-thumb"><img src="' + thumbUrl + '" data-full="' + thumbUrl + '" alt="截图" /></div>' +
-                '<div class="card-content">' +
-                  '<ul class="todo-list">' +
-                    item.todoItems.map(function(t) { return '<li class="todo-item">' + escHtml(t.description) + '</li>'; }).join('') +
-                  '</ul>' +
-                '</div>' +
+                '<ul class="todo-list">' + todosHtml + '</ul>' +
               '</div>' +
             '</div>';
           }).join('');
@@ -218,6 +309,17 @@
           });
           listEl.querySelectorAll('.btn-unarchive').forEach(function(btn) {
             btn.addEventListener('click', function() { window.boardApi.unarchive(btn.dataset.id).then(renderBoard); });
+          });
+          // 待办复选框 — 勾选/取消勾选
+          listEl.querySelectorAll('.todo-item input[type="checkbox"]').forEach(function(cb) {
+            cb.addEventListener('change', function() {
+              var li = cb.closest('.todo-item');
+              var id = li.dataset.id;
+              var idx = parseInt(li.dataset.idx, 10);
+              var done = cb.checked;
+              li.classList.toggle('done', done);
+              window.boardApi.toggleTodo(id, idx, done);
+            });
           });
           // 缩略图点击放大
           listEl.querySelectorAll('.card-thumb img').forEach(function(img) {
@@ -242,43 +344,96 @@
         this.classList.remove('active');
       });
 
-      // ======== 设置 ========
-      var baseUrl = document.getElementById('baseUrl');
-      var model = document.getElementById('model');
-      var apiKey = document.getElementById('apiKey');
-      var hotkey = document.getElementById('hotkey');
+      // ======== 设置 — 左侧菜单切换 ========
+      var menuItems = document.querySelectorAll('.menu-item');
+      menuItems.forEach(function(item) {
+        item.addEventListener('click', function() {
+          menuItems.forEach(function(x) { x.classList.remove('active'); });
+          document.querySelectorAll('.settings-section').forEach(function(s) { s.classList.remove('active'); });
+          item.classList.add('active');
+          document.getElementById('section-' + item.dataset.section).classList.add('active');
+        });
+      });
+
+      // ======== 设置 — 加载与保存 ========
+      var aiBaseUrl = document.getElementById('aiBaseUrl');
+      var aiModel = document.getElementById('aiModel');
+      var aiApiKey = document.getElementById('aiApiKey');
+      var hotkeyInput = document.getElementById('hotkeyInput');
+      var wechatWebhook = document.getElementById('wechatWebhook');
+      var wechatEnabled = document.getElementById('wechatEnabled');
       var btnSave = document.getElementById('btnSave');
       var status = document.getElementById('status');
+      var btnTestWechat = document.getElementById('btnTestWechat');
 
-      if (window.settingsApi) {
+      function loadSettings() {
+        if (!window.settingsApi) return;
         window.settingsApi.load().then(function(data) {
-          baseUrl.value = data.baseUrl || '';
-          model.value = data.model || '';
-          apiKey.value = data.apiKey || '';
-          hotkey.value = data.screenshotHotkey || 'Ctrl+Shift+A';
+          aiBaseUrl.value = data.baseUrl || '';
+          aiModel.value = data.model || '';
+          aiApiKey.value = data.apiKey || '';
+          hotkeyInput.value = data.screenshotHotkey || 'Ctrl+Shift+A';
+          if (data.wechatBot) {
+            wechatWebhook.value = data.wechatBot.webhookUrl || '';
+            wechatEnabled.checked = !!data.wechatBot.enabled;
+          }
         });
       }
+      loadSettings();
 
-      btnSave.addEventListener('click', function() {
+      function saveSettings() {
         btnSave.disabled = true;
         status.textContent = '保存中...';
         status.style.color = '#999';
-        if (window.settingsApi) {
-          window.settingsApi.save({
-            baseUrl: baseUrl.value.trim(),
-            model: model.value.trim(),
-            apiKey: apiKey.value.trim(),
-            screenshotHotkey: hotkey.value.trim() || 'Ctrl+Shift+A',
-          }).then(function() {
-            status.textContent = '已保存';
-            status.style.color = '#4caf50';
-          }).catch(function() {
-            status.textContent = '保存失败';
-            status.style.color = '#f44336';
-          }).finally(function() {
-            btnSave.disabled = false;
+        if (!window.settingsApi) return;
+        window.settingsApi.save({
+          baseUrl: aiBaseUrl.value.trim(),
+          model: aiModel.value.trim(),
+          apiKey: aiApiKey.value.trim(),
+          screenshotHotkey: hotkeyInput.value.trim() || 'Ctrl+Shift+A',
+          wechatBot: {
+            webhookUrl: wechatWebhook.value.trim(),
+            enabled: wechatEnabled.checked,
+          },
+        }).then(function() {
+          status.textContent = '已保存';
+          status.style.color = '#4caf50';
+        }).catch(function() {
+          status.textContent = '保存失败';
+          status.style.color = '#f44336';
+        }).finally(function() {
+          btnSave.disabled = false;
+        });
+      }
+
+      btnSave.addEventListener('click', saveSettings);
+
+      // 企业微信测试按钮
+      btnTestWechat.addEventListener('click', function() {
+        var url = wechatWebhook.value.trim();
+        if (!url) { alert('请先填写 Webhook URL'); return; }
+        btnTestWechat.disabled = true;
+        btnTestWechat.textContent = '发送中...';
+        var payload = JSON.stringify({
+          msgtype: 'text',
+          text: { content: '复创截图工具已连接成功' },
+        });
+        fetch(url, { method: 'POST', body: payload, headers: { 'Content-Type': 'application/json' } })
+          .then(function(res) { return res.json(); })
+          .then(function(json) {
+            if (json.errcode === 0) {
+              alert('测试消息发送成功');
+            } else {
+              alert('发送失败: ' + (json.errmsg || JSON.stringify(json)));
+            }
+          })
+          .catch(function(err) {
+            alert('发送请求失败: ' + err.message);
+          })
+          .finally(function() {
+            btnTestWechat.disabled = false;
+            btnTestWechat.textContent = '发送测试消息';
           });
-        }
       });
     })();
   </script>

@@ -30,9 +30,13 @@ describe('DEFAULT_CONFIG', () => {
     expect(DEFAULT_CONFIG.model).toEqual({ baseUrl: '', model: '', apiKey: '' });
   });
 
+  it('wechatBot 配置默认为关闭', () => {
+    expect(DEFAULT_CONFIG.wechatBot).toEqual({ enabled: false, webhookUrl: '' });
+  });
+
   it('shape 匹配 AppConfig 的所有键', () => {
     expect(Object.keys(DEFAULT_CONFIG).sort()).toEqual(
-      ['hotkey', 'model', 'pet', 'position', 'screenshot', 'toast', 'version'].sort()
+      ['hotkey', 'model', 'pet', 'position', 'screenshot', 'toast', 'version', 'wechatBot'].sort()
     );
   });
 });

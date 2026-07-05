@@ -47,6 +47,7 @@ export function registerSettingsIpc(): void {
       model: cfg.model.model,
       apiKey: cfg.model.apiKey,
       screenshotHotkey: cfg.screenshot.hotkey,
+      wechatBot: cfg.wechatBot,
     };
   });
 
@@ -55,6 +56,7 @@ export function registerSettingsIpc(): void {
     model: string;
     apiKey: string;
     screenshotHotkey: string;
+    wechatBot: { enabled: boolean; webhookUrl: string };
   }) => {
     try {
       const cfg = await loadConfig();
@@ -62,6 +64,10 @@ export function registerSettingsIpc(): void {
       cfg.model.model = data.model;
       cfg.model.apiKey = data.apiKey;
       cfg.screenshot.hotkey = data.screenshotHotkey;
+      if (data.wechatBot) {
+        cfg.wechatBot.enabled = !!data.wechatBot.enabled;
+        cfg.wechatBot.webhookUrl = data.wechatBot.webhookUrl || '';
+      }
       await writeConfig(cfg);
       return true;
     } catch (err) {
@@ -85,5 +91,9 @@ export function registerStoreIpc(store: DataStore): void {
 
   ipcMain.handle('store:unarchive', (_event, id: string) => {
     store.unarchive(id);
+  });
+
+  ipcMain.handle('store:toggle-todo', (_event, id: string, todoIndex: number, done: boolean) => {
+    store.toggleTodo(id, todoIndex, done);
   });
 }

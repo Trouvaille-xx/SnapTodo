@@ -10,6 +10,7 @@ export interface DataStore {
   add(item: CapturedItem): void;
   archive(id: string): void;
   unarchive(id: string): void;
+  toggleTodo(id: string, todoIndex: number, done: boolean): void;
   remove(id: string): void;
 }
 
@@ -110,6 +111,14 @@ export function createDataStore(): DataStore {
       if (item) {
         item.archived = false;
         item.archivedAt = undefined;
+        save().catch((err) => console.error('[store] save error:', err));
+      }
+    },
+
+    toggleTodo(id: string, todoIndex: number, done: boolean): void {
+      const item = items.find((i) => i.id === id);
+      if (item && item.todoItems[todoIndex]) {
+        item.todoItems[todoIndex].done = done;
         save().catch((err) => console.error('[store] save error:', err));
       }
     },

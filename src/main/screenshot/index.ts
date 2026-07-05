@@ -149,15 +149,18 @@ export function createScreenshotManager(
         { x: Math.round(cp.x), y: Math.round(cp.y), width: 1, height: 1 }
       );
       console.log('[screenshot] display=', display.id, 'bounds=', display.bounds, 'workArea=', display.workArea);
-      const { x, y, width, height } = display.bounds;
+      const { x, y, width, height } = display.workArea;
       const scaleFactor = display.scaleFactor;
 
-      // 截屏 — 用完整 display.bounds 尺寸，捕获整个显示器（包含任务栏区域）
+      // 截屏 — 用完整 display.bounds 尺寸捕获，再裁剪到 workArea
+      // 这样 desktopCapturer 能正常工作（有些平台对 thumbnailSize 有限制），
+      // 同时 overlay 只显示可视区域，不会延伸到任务栏后面造成"双任务栏"视觉
+      const { width: boundsWidth, height: boundsHeight } = display.bounds;
       const sources = await desktopCapturer.getSources({
         types: ['screen'],
         thumbnailSize: {
-          width: Math.round(width * scaleFactor),
-          height: Math.round(height * scaleFactor),
+          width: Math.round(boundsWidth * scaleFactor),
+          height: Math.round(boundsHeight * scaleFactor),
         },
       });
 
@@ -171,13 +174,21 @@ export function createScreenshotManager(
         throw new Error('no screen source found');
       }
 
-      // 不裁剪，使用完整显示器截图（包括任务栏区域），便于截到任务栏附近的内容
-      const screenshotDataUrl = source.thumbnail.toDataURL();
-      const imgSize = source.thumbnail.getSize();
-      console.log('[screenshot] image size:', imgSize.width, 'x', imgSize.height,
+      // 把捕获的截图裁剪到 workArea 区域，去掉任务栏等被遮挡的部分
+      const offsetX = Math.max(0, display.workArea.x - display.bounds.x);
+      const offsetY = Math.max(0, display.workArea.y - display.bounds.y);
+      const croppedImage = source.thumbnail.crop({
+        x: Math.round(offsetX * scaleFactor),
+        y: Math.round(offsetY * scaleFactor),
+        width: Math.round(display.workArea.width * scaleFactor),
+        height: Math.round(display.workArea.height * scaleFactor),
+      });
+      const screenshotDataUrl = croppedImage.toDataURL();
+      const imgSize = croppedImage.getSize();
+      console.log('[screenshot] cropped image size:', imgSize.width, 'x', imgSize.height,
         'overlay window:', width, 'x', height);
 
-      // 创建黑罩窗口 — 用完整 bounds，覆盖整个显示器
+      // 创建黑罩窗口 — 用 workArea 尺寸，窗口不会延伸到任务栏后面
       overlayWindow = createOverlayWindow({ x, y, width, height }, scaleFactor);
 
       overlayWindow.once('ready-to-show', () => {

@@ -20,6 +20,7 @@ export interface ModelConfig {
 /** 从截图提取的单条待办 */
 export interface TodoItem {
   description: string;
+  done?: boolean;  // 看板里勾选完成
 }
 
 /** 一次截图捕获产生的记录 */

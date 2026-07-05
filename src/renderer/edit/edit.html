@@ -10,6 +10,11 @@
       font-family: -apple-system, BlinkMacSystemFont, 'Microsoft YaHei', sans-serif;
       font-size: 14px; padding: 20px;
     }
+    /* 自定义滚动条 — 更窄、更浅 */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-thumb { background: #e0e0e0; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #c8c8c8; }
+    ::-webkit-scrollbar-track { background: transparent; }
     h2 { font-size: 16px; font-weight: 600; margin-bottom: 16px; }
     .field { margin-bottom: 14px; }
     .field label { display: block; font-size: 13px; color: #666; margin-bottom: 4px; }

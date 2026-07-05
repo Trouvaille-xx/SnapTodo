@@ -17,6 +17,7 @@ interface SettingsData {
   model: string;
   apiKey: string;
   screenshotHotkey: string;
+  wechatBot: { enabled: boolean; webhookUrl: string };
 }
 
 interface BoardFilter {
@@ -100,6 +101,9 @@ contextBridge.exposeInMainWorld('boardApi', {
   },
   unarchive: (id: string): Promise<void> => {
     return ipcRenderer.invoke('store:unarchive', id);
+  },
+  toggleTodo: (id: string, todoIndex: number, done: boolean): Promise<void> => {
+    return ipcRenderer.invoke('store:toggle-todo', id, todoIndex, done);
   },
 });
 
