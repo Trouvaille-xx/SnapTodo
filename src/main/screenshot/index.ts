@@ -148,11 +148,11 @@ export function createScreenshotManager(
       const display = screen.getDisplayMatching(
         { x: Math.round(cp.x), y: Math.round(cp.y), width: 1, height: 1 }
       );
-      console.log('[screenshot] display=', display.id, display.bounds);
+      console.log('[screenshot] display=', display.id, 'bounds=', display.bounds, 'workArea=', display.workArea);
       const { x, y, width, height } = display.bounds;
       const scaleFactor = display.scaleFactor;
 
-      // 截屏 — thumbnail 用屏幕原生分辨率避免糊
+      // 截屏 — 用完整 display.bounds 尺寸，捕获整个显示器（包含任务栏区域）
       const sources = await desktopCapturer.getSources({
         types: ['screen'],
         thumbnailSize: {
@@ -171,9 +171,13 @@ export function createScreenshotManager(
         throw new Error('no screen source found');
       }
 
+      // 不裁剪，使用完整显示器截图（包括任务栏区域），便于截到任务栏附近的内容
       const screenshotDataUrl = source.thumbnail.toDataURL();
+      const imgSize = source.thumbnail.getSize();
+      console.log('[screenshot] image size:', imgSize.width, 'x', imgSize.height,
+        'overlay window:', width, 'x', height);
 
-      // 创建黑罩窗口
+      // 创建黑罩窗口 — 用完整 bounds，覆盖整个显示器
       overlayWindow = createOverlayWindow({ x, y, width, height }, scaleFactor);
 
       overlayWindow.once('ready-to-show', () => {

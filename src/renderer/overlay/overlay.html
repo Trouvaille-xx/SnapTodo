@@ -78,16 +78,19 @@
     #btnConfirm:hover { background: #5a9ff2; }
     #btnCancel:hover { background: rgba(80, 80, 90, 0.9); }
 
-    /* 提示文本 */
+    /* 提示文本 — 放在顶部，避免和底部任务栏区域产生视觉冲突 */
     #hint {
       position: fixed;
-      bottom: 24px;
+      top: 24px;
       left: 50%;
       transform: translateX(-50%);
-      color: rgba(255,255,255,0.5);
+      color: rgba(255,255,255,0.7);
       font-size: 13px;
       pointer-events: none;
       z-index: 5;
+      background: rgba(0, 0, 0, 0.4);
+      padding: 6px 14px;
+      border-radius: 16px;
     }
   </style>
 </head>
@@ -116,7 +119,10 @@
       var isSelecting = false;
       var hasSelection = false;
       var startX = 0, startY = 0, currentX = 0, currentY = 0;
-      var scaleFactor = 1;
+      // 缩放比在图片加载后根据实际尺寸动态计算
+      var scaleX = 1;
+      var scaleY = 1;
+      var imgLoaded = false;
 
       function getRect() {
         return {
@@ -137,19 +143,43 @@
 
       function showToolbar() {
         var r = getRect();
-        toolbar.style.left = Math.max(8, r.x + (r.w - 80) / 2) + 'px';
-        toolbar.style.top = (r.y + r.h + 12) + 'px';
+        var winW = window.innerWidth;
+        var winH = window.innerHeight;
+        // 估算 toolbar 尺寸（两个按钮 + gap + padding）
+        var toolbarW = 160;
+        var toolbarH = 32;
+        var margin = 8;
+        var gap = 12;
+
+        // 横向：居中于选区，但夹在窗口内
+        var left = r.x + (r.w - toolbarW) / 2;
+        left = Math.max(margin, Math.min(left, winW - toolbarW - margin));
+
+        // 纵向：优先放选区下方；放不下就改放到上方
+        var top = r.y + r.h + gap;
+        if (top + toolbarH > winH - margin) {
+          top = r.y - toolbarH - gap;
+        }
+        top = Math.max(margin, top);
+
+        toolbar.style.left = left + 'px';
+        toolbar.style.top = top + 'px';
         toolbar.classList.add('visible');
       }
 
       function doConfirm() {
-        if (!hasSelection) return;
+        if (!hasSelection || !imgLoaded) return;
         var r = getRect();
         var canvas = document.createElement('canvas');
-        canvas.width = Math.floor(r.w * scaleFactor);
-        canvas.height = Math.floor(r.h * scaleFactor);
+        // 用图片实际尺寸计算裁剪区域，而非依赖 display.scaleFactor
+        var sx = r.x * scaleX;
+        var sy = r.y * scaleY;
+        var sw = r.w * scaleX;
+        var sh = r.h * scaleY;
+        canvas.width = Math.floor(sw);
+        canvas.height = Math.floor(sh);
         var ctx = canvas.getContext('2d');
-        ctx.drawImage(screenshotImg, r.x * scaleFactor, r.y * scaleFactor, r.w * scaleFactor, r.h * scaleFactor, 0, 0, canvas.width, canvas.height);
+        ctx.drawImage(screenshotImg, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
         window.overlayApi.confirmSelection(canvas.toDataURL('image/png'));
       }
 
@@ -196,8 +226,17 @@
 
       // 等待主进程传截图数据
       window.overlayApi.onScreenshotReady(function(data) {
-        scaleFactor = data.scaleFactor;
         screenshotImg.src = data.dataUrl;
+        screenshotImg.onload = function() {
+          // 根据图片实际像素尺寸和窗口 CSS 尺寸动态计算缩放比
+          // 这样无论任务栏位置、DPI 如何，坐标映射都是准确的
+          scaleX = screenshotImg.naturalWidth / window.innerWidth;
+          scaleY = screenshotImg.naturalHeight / window.innerHeight;
+          imgLoaded = true;
+          console.log('[overlay] image:', screenshotImg.naturalWidth, 'x', screenshotImg.naturalHeight,
+            'window:', window.innerWidth, 'x', window.innerHeight,
+            'scale:', scaleX.toFixed(3), 'x', scaleY.toFixed(3));
+        };
       });
     })();
   </script>
