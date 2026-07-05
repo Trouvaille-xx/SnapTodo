@@ -1,7 +1,7 @@
 {
-  "name": "fuchuang",
-  "version": "0.1.0",
-  "description": "Desktop floating pet",
+  "name": "snap-to-do",
+  "version": "0.2.0",
+  "description": "截图 → 提取待办 → 看板管理 — 一个截图即可创建待办事项",
   "main": "out/main/main.js",
   "scripts": {
     "dev": "electron-vite dev",
